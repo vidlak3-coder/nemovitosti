@@ -183,9 +183,9 @@ function drop(kind,id){
   if(kind==='leases')S.payments=S.payments.filter(p=>p.leaseId!==id);
   S[kind]=S[kind].filter(x=>x.id!==id);save();
 }
-async function persist(){
+async function persist(skipDrive){
   if(!canSave)return;
-  try{const data=JSON.parse(JSON.stringify({...S,version:3}));if(ref)await ref.set(data);else localStorage.setItem('nem',JSON.stringify(data));note('Uloženo · '+new Date().toLocaleTimeString('cs-CZ'))}catch(e){note('⚠ Uložení se nepodařilo')}
+  try{const data=JSON.parse(JSON.stringify({...S,version:3}));if(ref)await ref.set(data);else localStorage.setItem('nem',JSON.stringify(data));note('Uloženo · '+new Date().toLocaleTimeString('cs-CZ'));if(DV.on&&skipDrive!==true){DV.dirty=true;dsave();dSchedule()}}catch(e){note('⚠ Uložení se nepodařilo')}
 }
 
 /* ---------- Seznamy ---------- */
@@ -551,6 +551,10 @@ function dataModal(){
   IM=null;
   M.innerHTML=`<div class="sheet"><h2>Záloha a import</h2>
   <div class="m">Teď v aplikaci: ${cnt(S)}</div>
+  <h3>Google Disk (automatická záloha a synchronizace)</h3>
+  <div class="m" id="dst">${DV.on?esc(dMsg||'Připojeno'):'Nepřipojeno. Data jsou jen v tomto zařízení.'}</div>
+  <div class="btns"><button class="pri" data-a="dConn">${DV.on?'Synchronizovat teď':'Připojit Google Disk'}</button>${DV.on?'<button data-a="dOff">Odpojit</button>':''}</div>
+  <details style="margin-top:8px"><summary class="m">Pokročilé: Client ID</summary><label>Google Client ID<input id="dcid" value="${esc(dcid())}"></label></details>
   <h3>Záloha</h3><div class="m">Uloží všechna data do souboru, který si můžete schovat třeba na Google Disk nebo OneDrive.</div>
   <div class="btns"><button class="pri" data-a="exp2">Stáhnout zálohu (.json)</button><button data-a="cp">Zkopírovat zálohu</button></div>
   <h3>Import</h3><div id="seed"></div>
@@ -575,6 +579,96 @@ function doImport(replace){
   IM=null;M.hidden=true;tab='dash';save();note('Importováno, ukládám…');
 }
 const backup=()=>JSON.stringify({app:'sprava-nemovitosti',version:3,exported:new Date().toISOString(),...S},null,1);
+
+/* ---------- Google Disk (skrytá složka aplikace, přihlášení Google) ---------- */
+const GCLIENT='446627136660-bct81rc9rng77h7ud84qu5dc5r772418.apps.googleusercontent.com',DK='nem_drive',DFILE='nemovitosti.json';
+let DV=(()=>{try{return JSON.parse(localStorage.getItem('nem_drive'))||{}}catch(_){return{}}})();
+let dTok=null,dTokExp=0,dTc=null,dTcCid='',dOk=null,dNo=null,dBusy=false,dTimer=0,dMsg='',DP=null;
+const dsave=()=>{try{localStorage.setItem(DK,JSON.stringify(DV))}catch(_){}};
+const dcid=()=>(DV.cid||GCLIENT).trim();
+function dNote(m){dMsg=m;const e=$('#dst');if(e)e.textContent=m;note(m)}
+const dLoad=()=>window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=()=>no(new Error('Nepodařilo se načíst přihlášení Google (jste online?)'));document.head.appendChild(e)});
+function dToken(prompt){
+  if(dTok&&Date.now()<dTokExp-60000)return Promise.resolve(dTok);
+  return dLoad().then(()=>new Promise((ok,no)=>{
+    const to=setTimeout(()=>no(new Error('Přihlášení k Disku neproběhlo')),prompt==='none'?15000:120000);
+    dOk=t=>{clearTimeout(to);ok(t)};dNo=e=>{clearTimeout(to);no(e)};
+    if(!dTc||dTcCid!==dcid()){
+      dTcCid=dcid();
+      dTc=google.accounts.oauth2.initTokenClient({client_id:dTcCid,scope:'https://www.googleapis.com/auth/drive.appdata',
+        callback:r=>{if(r.error)return dNo(new Error(r.error_description||r.error));dTok=r.access_token;dTokExp=Date.now()+(+r.expires_in||3600)*1000;dOk(dTok)},
+        error_callback:e=>dNo(new Error('Přihlášení k Disku se nezdařilo ('+((e&&e.type)||'chyba')+')'))});
+    }
+    dTc.requestAccessToken({prompt});
+  }));
+}
+async function dFetch(url,opt){
+  opt=opt||{};
+  if(!(dTok&&Date.now()<dTokExp-30000))await dToken('none');
+  opt.headers=Object.assign({Authorization:'Bearer '+dTok},opt.headers||{});
+  const r=await fetch(url,opt);
+  if(r.status===401){dTok=null;throw new Error('Přihlášení k Disku vypršelo, klepněte na Synchronizovat')}
+  if(!r.ok)throw new Error('Disk: chyba '+r.status);
+  return r;
+}
+const dMeta='https://www.googleapis.com/drive/v3/files',dUpl='https://www.googleapis.com/upload/drive/v3/files';
+async function dFind(name){const r=await dFetch(dMeta+'?spaces=appDataFolder&pageSize=100&fields='+encodeURIComponent('files(id,name,modifiedTime)')+'&q='+encodeURIComponent("name='"+name+"'"));return((await r.json()).files||[])[0]||null}
+async function dCreate(name,body){
+  const bd='nem'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+  const r=await dFetch(dUpl+'?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});return r.json();
+}
+async function dUp(f){
+  const body=backup();let r;
+  if(f)r=await(await dFetch(dUpl+'/'+f.id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body})).json();
+  else r=await dCreate(DFILE,body);
+  DV.mod=r.modifiedTime;DV.dirty=false;dsave();
+  dDaily(body).catch(()=>{});
+  return r;
+}
+async function dDaily(body){
+  if(DV.bk===TODAY)return;
+  await dCreate('zaloha-'+TODAY+'.json',body);DV.bk=TODAY;dsave();
+  const r=await dFetch(dMeta+'?spaces=appDataFolder&pageSize=100&fields='+encodeURIComponent('files(id,name)')+'&q='+encodeURIComponent("name contains 'zaloha-'"));
+  const l=((await r.json()).files||[]).sort((a,b)=>b.name.localeCompare(a.name)).slice(14);
+  for(const x of l)await dFetch(dMeta+'/'+x.id,{method:'DELETE'}).catch(()=>{});
+}
+const hasData=x=>x.units.length||x.tenants.length||x.payments.length;
+function dApply(remote,mod){
+  S=norm(remote);canSave=true;DV.mod=mod;DV.dirty=false;dsave();persist(true);render();
+}
+async function dSync(){
+  if(dBusy)return;dBusy=true;
+  try{
+    dNote('Disk: synchronizuji…');
+    const f=await dFind(DFILE);
+    if(!f){if(hasData(S)){await dUp(null);dNote('Disk: data nahrána · '+new Date().toLocaleTimeString('cs-CZ'))}else dNote('Disk: zatím prázdný');return}
+    if(f.modifiedTime===DV.mod){
+      if(DV.dirty){await dUp(f);dNote('Disk: uloženo · '+new Date().toLocaleTimeString('cs-CZ'))}else dNote('Disk: aktuální · '+new Date().toLocaleTimeString('cs-CZ'));
+      return;
+    }
+    const remote=await(await dFetch(dMeta+'/'+f.id+'?alt=media')).json();
+    if(!DV.dirty&&(DV.mod||!hasData(S))){dApply(remote,f.modifiedTime);dNote('Disk: načteno novější · '+new Date().toLocaleTimeString('cs-CZ'));return}
+    DP={f,remote};dConflict();dNote('Disk: je potřeba vybrat verzi dat');
+  }catch(e){dNote('Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''))}
+  finally{dBusy=false}
+}
+function dConflict(){
+  const r=norm(DP.remote);
+  M.innerHTML=`<div class="sheet"><h2>Která data použít?</h2><div class="m">Data na Google Disku se liší od dat v tomto zařízení. Vyberte, která se mají zachovat. Druhá verze se přepíše.</div>
+  <div class="card" style="margin:10px 0"><div class="m">Na Google Disku</div><div>${cnt(r)}</div></div>
+  <div class="card" style="margin-bottom:10px"><div class="m">V tomto zařízení</div><div>${cnt(S)}</div></div>
+  <div class="btns"><button class="pri" data-a="dRemote">Použít data z Disku</button><button data-a="dLocal">Nahrát moje na Disk</button><button data-a="dCancel">Zatím nic</button></div></div>`;
+  M.hidden=false;
+}
+async function dUseRemote(){const p=DP;DP=null;if(!p)return;dApply(p.remote,p.f.modifiedTime);M.hidden=true;dNote('Disk: načteno z Disku')}
+async function dUseLocal(){const p=DP;DP=null;if(!p)return;M.hidden=true;dBusy=true;try{await dUp(p.f);dNote('Disk: moje data nahrána')}catch(e){dNote('Disk: '+(e&&e.message||e))}finally{dBusy=false}}
+function dSchedule(){clearTimeout(dTimer);dTimer=setTimeout(()=>dSync(),2500)}
+async function dConnect(){
+  const v=($('#dcid')||{}).value;if(v&&v.trim()&&v.trim()!==GCLIENT)DV.cid=v.trim();else delete DV.cid;
+  try{dNote('Disk: přihlašuji…');await dToken('');DV.on=true;dsave();await dSync()}catch(e){dNote('Disk: '+(e&&e.message||e))}
+}
+function dDisconnect(){DV={};dsave();dTok=null;dNote('Disk odpojen (data v zařízení zůstala)');dataModal()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DV.on&&loaded&&!DV.dirty)dSync()});
 async function doExport(){
   const out=$('#im');
   const fn='sprava-nemovitosti-zaloha-'+TODAY+'.json';
@@ -731,7 +825,7 @@ document.addEventListener('click',e=>{
     newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),bank:()=>bankModal(),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),
     newCost:()=>costForm(),newCostU:()=>costForm(null,id),editCost:()=>costForm(id),
     newExp:()=>expForm(),newExpU:()=>expForm(null,id),editExp:()=>expForm(id),
-    data:()=>dataModal(),exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
+    data:()=>dataModal(),dConn:()=>dConnect(),dOff:()=>dDisconnect(),dRemote:()=>dUseRemote(),dLocal:()=>dUseLocal(),dCancel:()=>{DP=null;M.hidden=true;dNote('Disk: synchronizace odložena')},exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
 });
 (async()=>{
   render();note('Načítám…');
@@ -751,6 +845,7 @@ document.addEventListener('click',e=>{
   loaded=true;
   render();
   if(MIGRATED)persist();
+  if(DV.on)dSync();
 })();
 </script>
 </body>
