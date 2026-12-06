@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px
 </head>
 <body>
 <div class="wrap">
-<header><h1>🏠 Správa nemovitostí</h1><span><span class="m" id="st"></span> <button class="sm" data-a="data">⚙ Záloha a import</button></span></header>
+<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span><span class="m" id="st"></span> <button class="sm" data-a="data">⚙ Záloha a import</button></span></header>
 <nav id="nav"></nav>
 <button class="inc" data-a="newPay">💰 Příchozí platba</button>
 <main id="main"></main>
@@ -820,7 +820,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,id=el.dataset.id;
   if(!loaded&&a!=='close'){note('Načítám data, chvilku strpení…');return}
-  ({tab:()=>{tab=id;render()},close:()=>{M.hidden=true},newUnit:()=>unitForm(),editUnit:()=>unitForm(id),unitDet:()=>unitDet(id),rentChange:()=>rentForm(id),rentDel:()=>rentDel(id,el),
+  ({tab:()=>{tab=id;M.hidden=true;render();window.scrollTo(0,0)},close:()=>{M.hidden=true},newUnit:()=>unitForm(),editUnit:()=>unitForm(id),unitDet:()=>unitDet(id),rentChange:()=>rentForm(id),rentDel:()=>rentDel(id,el),
     newTenant:()=>tenantForm(),editTenant:()=>tenantForm(id),newLease:()=>leaseForm(null,id),newLeaseT:()=>leaseForm(null,null,id),editLease:()=>leaseForm(id),endLease:()=>endForm(id),
     newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),bank:()=>bankModal(),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),
     newCost:()=>costForm(),newCostU:()=>costForm(null,id),editCost:()=>costForm(id),
