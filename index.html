@@ -254,10 +254,11 @@ function openForm(title,fields,v,onSave,onDel){
     else if(f.t==='area')i=`<textarea name="${f.k}" rows="2">${esc(val)}</textarea>`;
     else i=`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.t==='number'?' step="any"':''}>`;
     return`<label>${f.l}${i}</label>`}).join('');
-  M.innerHTML=`<div class="sheet"><h2>${esc(title)}</h2><form id="f" novalidate>${h}<div id="er" style="color:var(--red);font-size:13px;margin-top:8px"></div><div class="btns"><button type="submit" class="pri">Uložit</button><button type="button" data-a="close">Zrušit</button>${onDel?'<button type="button" class="dng" id="del">Smazat</button>':''}</div></form></div>`;
+  M.innerHTML=`<div class="sheet"><h2>${esc(title)}</h2><form id="f" novalidate>${h}<div id="er" style="color:var(--red);font-size:13px;margin-top:8px"></div><div class="btns"><button type="button" class="pri" id="sv">Uložit</button><button type="button" data-a="close">Zrušit</button>${onDel?'<button type="button" class="dng" id="del">Smazat</button>':''}</div></form></div>`;
   M.hidden=false;
   const f=$('#f');
-  f.onsubmit=e=>{e.preventDefault();const o={};new FormData(f).forEach((x,k)=>o[k]=x);try{onSave(o);M.hidden=true}catch(err){$('#er').textContent='Uložení se nepodařilo: '+((err&&err.message)||err)}};
+  const go=()=>{const o={};new FormData(f).forEach((x,k)=>o[k]=x);try{onSave(o);M.hidden=true}catch(err){$('#er').textContent='Uložení se nepodařilo: '+((err&&err.message)||err)}};
+  f.onsubmit=e=>{e.preventDefault();go()};$('#sv').onclick=go;f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}});
   if(onDel)$('#del').onclick=function(){if(this.dataset.s){onDel();M.hidden=true}else{this.dataset.s=1;this.textContent='Opravdu smazat?'}};
 }
 const unitOpts=()=>[['','— bez nemovitosti —'],...S.units.map(u=>[u.id,u.name])];
