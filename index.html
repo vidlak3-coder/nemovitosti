@@ -692,7 +692,7 @@ const backup=()=>JSON.stringify({app:'sprava-nemovitosti',version:3,exported:new
 /* ---------- Google Disk (skrytá složka aplikace, přihlášení Google) ---------- */
 const GCLIENT='446627136660-bct81rc9rng77h7ud84qu5dc5r772418.apps.googleusercontent.com',DK='nem_drive',DFILE='nemovitosti.json';
 let DV=(()=>{try{return JSON.parse(localStorage.getItem('nem_drive'))||{}}catch(_){return{}}})();
-let dTok=null,dTokExp=0,dTc=null,dTcCid='',dOk=null,dNo=null,dBusy=false,dTimer=0,dMsg='',DP=null;
+let dGest=false,dArm=false,dTok=null,dTokExp=0,dTc=null,dTcCid='',dOk=null,dNo=null,dBusy=false,dTimer=0,dMsg='',DP=null;
 const dsave=()=>{try{localStorage.setItem(DK,JSON.stringify(DV))}catch(_){}};
 const dcid=()=>(DV.cid||GCLIENT).trim();
 function dNote(m){dMsg=m;const e=$('#dst');if(e)e.textContent=m;note(m)}
@@ -713,7 +713,7 @@ function dToken(prompt){
 }
 async function dFetch(url,opt){
   opt=opt||{};
-  if(!(dTok&&Date.now()<dTokExp-30000))await dToken('none');
+  if(!(dTok&&Date.now()<dTokExp-30000))await dToken(dGest?'':'none');
   opt.headers=Object.assign({Authorization:'Bearer '+dTok},opt.headers||{});
   const r=await fetch(url,opt);
   if(r.status===401){dTok=null;throw new Error('Přihlášení k Disku vypršelo, klepněte na Synchronizovat')}
@@ -805,7 +805,10 @@ async function dSync(){
     const remote=await(await dFetch(dMeta+'/'+f.id+'?alt=media')).json();
     if(!DV.dirty&&(DV.mod||!hasData(S))){dApply(remote,f.modifiedTime);dNote('Disk: načteno novější · '+new Date().toLocaleTimeString('cs-CZ'));return}
     DP={f,remote};dConflict();dNote('Disk: je potřeba vybrat verzi dat');
-  }catch(e){dNote('Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''))}
+  }catch(e){dNote('Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''));
+    if(!dGest&&!dArm&&/neproběhlo|nezdařilo|vypršelo/.test(String(e&&e.message||e))){
+      dArm=true;dNote('Disk: klepni kamkoli na obrazovku, přihlásí se to k Disku');
+      document.addEventListener('click',()=>{dArm=false;dGest=true;dSync().finally(()=>{dGest=false})},{once:true,capture:true})}}
   finally{dBusy=false}
 }
 function dConflict(){
