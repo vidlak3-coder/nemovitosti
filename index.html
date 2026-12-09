@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px
 </head>
 <body>
 <div class="wrap">
-<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span><span class="m" id="st"></span> <button class="sm" data-a="data">⚙ Záloha a import</button></span></header>
+<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span><span class="m" id="st"></span> <button class="sm" data-a="syncNow">🔄 Synchronizace</button> <button class="sm" data-a="data">⚙ Záloha a import</button></span></header>
 <nav id="nav"></nav>
 <button class="inc" data-a="newPay">💰 Příchozí platba</button>
 <main id="main"></main>
@@ -822,6 +822,13 @@ function dConflict(){
 async function dUseRemote(){const p=DP;DP=null;if(!p)return;dApply(p.remote,p.f.modifiedTime);M.hidden=true;dNote('Disk: načteno z Disku')}
 async function dUseLocal(){const p=DP;DP=null;if(!p)return;M.hidden=true;dBusy=true;try{await dUp(p.f);dNote('Disk: moje data nahrána')}catch(e){dNote('Disk: '+(e&&e.message||e))}finally{dBusy=false}}
 function dSchedule(){clearTimeout(dTimer);dTimer=setTimeout(()=>dSync(),2500)}
+function syncNow(){
+  if(dBusy){dNote('Disk: synchronizace už běží');return}
+  const first=!DV.on;
+  dNote('Disk: přihlašuji…');
+  dToken('').then(()=>{if(first){DV.on=true;dsave()}return dSync()}).catch(e=>dNote('Disk: '+(e&&e.message||e)+' – zkus klepnout znovu'));
+}
+if(DV&&DV.on)dLoad().catch(()=>{});
 async function dConnect(){
   const v=($('#dcid')||{}).value;if(v&&v.trim()&&v.trim()!==GCLIENT)DV.cid=v.trim();else delete DV.cid;
   try{dNote('Disk: přihlašuji…');await dToken('');DV.on=true;dsave();await dSync()}catch(e){dNote('Disk: '+(e&&e.message||e))}
@@ -1240,7 +1247,7 @@ document.addEventListener('click',e=>{
     newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),gapForm:()=>gapForm(),bank:()=>bankModal(),bkCheck:()=>bankModal(true),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkSkip:()=>bankSkip(id),bkUnskip:()=>bankUnskip(id),bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),pairPay:()=>pairModal(id),pmPick:()=>pairPick(id),pmDep:()=>pairDep(id),pmUndep:()=>pairUndep(id),pmBack:()=>{const t=PM&&PM.tid;if(t)detail(t)},pmRetroGo:()=>pairRetroGo(),fillPay:()=>fillForm(id),fillGo:()=>fillGo(),fillBack:()=>{const f=FL&&FL.form,t=FL&&FL.tid;FL=null;fillForm(t,f)},dRestore:()=>dRestoreList(),dRestPick:()=>dRestPick(id),dRestGo:()=>dRestGo(),dRestBack:()=>dRestoreRender(),pmSkip:()=>{PM.step='list';PM.R=null;pairRender()},apPick:()=>apDone(AP.opts[+id].per),apSel:()=>apDone($('#apm').value),apAuto:()=>apDone(''),bkDel:()=>{if(PEND!=='bkDel'+id){PEND='bkDel'+id;el.textContent='Opravdu smazat?';return}PEND=null;S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();dataModal()},bkEdit:()=>{const [ym,bk]=id.split('|');openForm('Upravit výpis – '+perLbl(ym),[{k:'bank',l:'Banka (název)'}],{bank:bk},o=>{const nb=(o.bank||'').trim()||'Komerční banka';S.bank.forEach(r=>{if(bGrpKey(r)===id)r.bank=nb});save();setTimeout(dataModal,0)},()=>{S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();setTimeout(dataModal,0)})},
     newCost:()=>costForm(),newCostU:()=>costForm(null,id),editCost:()=>costForm(id),
     newExp:()=>expForm(),newExpU:()=>expForm(null,id),editExp:()=>expForm(id),
-    data:()=>dataModal(),dConn:()=>dConnect(),dOff:()=>dDisconnect(),dRemote:()=>dUseRemote(),dLocal:()=>dUseLocal(),dCancel:()=>{DP=null;M.hidden=true;dNote('Disk: synchronizace odložena')},exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
+    data:()=>dataModal(),syncNow:()=>syncNow(),dConn:()=>dConnect(),dOff:()=>dDisconnect(),dRemote:()=>dUseRemote(),dLocal:()=>dUseLocal(),dCancel:()=>{DP=null;M.hidden=true;dNote('Disk: synchronizace odložena')},exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
 });
 (async()=>{
   render();note('Načítám…');
