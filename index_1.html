@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5c4a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Správa nemovitostí</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--bd:#e3e1d9;--ac:#1f5c4a;--acx:#fff;--red:#b3261e;--redb:#fbe9e7;--grn:#1e6b3a;--grnb:#e6f4ea;--amb:#8a5a00;--ambb:#fff3d6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--card:#202220;--tx:#ecebe6;--mut:#a09f97;--bd:#33352f;--ac:#5fb596;--acx:#0f1f19;--red:#ff8a80;--redb:#3a1f1c;--grn:#7fd39a;--grnb:#183324;--amb:#f0c15a;--ambb:#3a2e10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161715;--card:#202220;--tx:#ecebe6;--mut:#a09f97;--bd:#33352f;--ac:#5fb596;--acx:#0f1f19;--red:#ff8a80;--redb:#3a1f1c;--grn:#7fd39a;--grnb:#183324;--amb:#f0c15a;--ambb:#3a2e10;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.m{color:var(--mut);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;color:var(--mut);padding:8px 2px 7px;font:inherit;font-size:11.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{color:var(--ac);font-weight:600}
+.wrap{padding-bottom:84px}
+.seg{display:flex;gap:6px;margin:0 0 12px}.seg button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px;border-radius:999px;font:inherit;cursor:pointer}.seg button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.todo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}.todo .g{flex:1}.todo .ic{font-size:20px}
+.menu .row{cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.card .v{font-size:22px;font-weight:650;margin-top:2px}
+.card.red .v,.neg{color:var(--red)}.card.grn .v,.pos{color:var(--grn)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.g{min-width:0;display:flex;flex-direction:column}.r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--bd);color:var(--mut);font-weight:600}
+.b.red{background:var(--redb);color:var(--red)}.b.grn{background:var(--grnb);color:var(--grn)}.b.amb{background:var(--ambb);color:var(--amb)}.b.blu{background:#e3f0fd;color:#1565c0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}button.dng{color:var(--red);border-color:var(--red)}button.grn{background:#2e7d32;color:#fff;border-color:#2e7d32}button.sm{padding:4px 10px;font-size:13px}
+.chart{display:flex;align-items:flex-end;gap:4px;margin:10px 0 4px;padding:12px 8px 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.bar2{width:100%;background:#1976d2;border-radius:4px 4px 0 0;min-height:2px}
+.val{font-size:10px;color:var(--mut);height:14px}.lab{font-size:11px;color:var(--mut);margin-top:4px}
+.yr{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.card.tap{cursor:pointer}
+.row.tb{background:#e3f0fb;border-color:#b9d6ef}.row.tg{background:#e4f5e6;border-color:#b8dcbd}.row.tg.tg2{background:#d3efe4;border-color:#a6d8c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .row.tb{background:#1b2c3b;border-color:#2c4a63}:root:not([data-theme="light"]) .row.tg{background:#1a3022;border-color:#2c5438}:root:not([data-theme="light"]) .row.tg.tg2{background:#17342d;border-color:#2a5a4c}}
+:root[data-theme="dark"] .row.tb{background:#1b2c3b;border-color:#2c4a63}:root[data-theme="dark"] .row.tg{background:#1a3022;border-color:#2c5438}:root[data-theme="dark"] .row.tg.tg2{background:#17342d;border-color:#2a5a4c}
+option.ofree{background:#dbeafe;color:#1d1d1b}
+:root[data-theme="dark"] option.ofree{background:#1b2c3b;color:#ecebe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) option.ofree{background:#1b2c3b;color:#ecebe6}}
+details.more>summary{cursor:pointer;color:var(--ac);padding:8px 0;font-weight:600}
+.row.old{opacity:.7;background:transparent}.row.old b{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;border:1px dashed var(--bd);border-radius:12px}
+button.inc{display:block;width:100%;margin:0 0 14px;padding:16px;font-size:18px;font-weight:650;background:#1565c0;color:#fff;border-color:#1565c0;border-radius:12px}
+button.inc:active{background:#0d47a1}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.mo[hidden]{display:none}
+.sheet{background:var(--bg);max-width:520px;margin:0 auto;border-radius:14px;padding:18px;border:1px solid var(--bd)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:3px;padding:9px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}.kv span:nth-child(odd){color:var(--mut)}
+.lease{margin-bottom:8px}.lease .btns{margin-top:10px}
+.mc{display:inline-block;min-width:46px;text-align:center;padding:4px 6px;border-radius:8px;font-size:12px;margin:2px;line-height:1.2}.mc small{display:block;font-size:10px}.mc.ok{background:var(--grnb);color:var(--grn)}.mc.bad{background:var(--redb);color:var(--red)}.mc.wait{background:var(--ambb);color:var(--amb)}.mc.pre{background:transparent;border:1px dashed var(--grn);color:var(--grn)}
+.bar2.gap{background:#111}.lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span class="m" id="st"></span></header>
+<nav id="nav"></nav>
+<button class="inc" data-a="newPay">💰 Příchozí platba</button>
+<main id="main"></main>
+</div>
+<div class="mo" id="M" hidden></div>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const $=s=>document.querySelector(s),M=$('#M');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=n=>new Intl.NumberFormat('cs-CZ',{style:'currency',currency:'CZK',maximumFractionDigits:0}).format(n||0);
+const pad=n=>String(n).padStart(2,'0');
+const TODAY=(d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()))(new Date());
+const CUR=TODAY.slice(0,7);
+const cd=s=>s?s.split('-').reverse().map(Number).join('. '):'–';
+const sum=(a,k='left')=>a.reduce((s,c)=>s+(+c[k]||0),0);
+const KEYS=['units','tenants','leases','payments','costs','expenses','bank'];
+let S={units:[],tenants:[],leases:[],payments:[],costs:[],expenses:[],bank:[],settings:{taxRate:10.5,payers:[],ignored:[]}},ref=null,canSave=false,loaded=false,tab='dash',t0,IM=null,SEED=null,MIGRATED=false,PEND=null;
+const NAV=[['dash','🏠','Dnes'],['pays','💰','Platby'],['tenants','👥','Lidé a nemovitosti'],['more','⋯','Víc']];
+const navKey=t=>t==='units'?'tenants':(t==='exp'||t==='stats')?'more':t;
+const TABS=[['dash','Přehled'],['tenants','Nájemníci'],['units','Nemovitosti'],['pays','Platby'],['exp','Výdaje'],['stats','Statistiky']];
+const TYPES=['Byt','Garáž','Dům','Jiné'];
+const KINDS=['Daň','Fond oprav','Záloha / služby','Pojištění','Ostatní'];
+const CATS=['Oprava','Daň','Správa','Pojištění','Služby','Ostatní'];
+const offAt=(u,ym)=>!!u&&u.official==='yes'&&(!u.offFrom||!ym||ym>=u.offFrom.slice(0,7));
+const payOff=p=>{const u=unit(p.unitId||(lease(p.leaseId)||{}).unitId);if(!u)return false;if(p.method==='transfer')return true;if(p.off==='yes')return true;if(p.off==='no')return false;return offAt(u,(p.forPer||p.date||'').slice(0,7))};
+function offHint(f){
+  const sel=f.elements.off;if(!sel)return;
+  const u=unit(f.elements.unitId.value),d=f.elements.date?f.elements.date.value:'',per=f.elements.forPer?f.elements.forPer.value:'';
+  const on=u&&offAt(u,(per||d||TODAY).slice(0,7));
+  sel.options[0].textContent='Podle nemovitosti: '+(u?(on?'oficiální (zdaňuje se)':'neoficiální (bez daně)'):'–');
+}
+const cityRank=c=>c==='Kopřivnice'?0:c==='Štramberk'?1:2;
+const OFFICIAL=[['','Neuvedeno'],['yes','Oficiální (zdaňuje se)'],['no','Neoficiální (bez daně)']];
+const MODES=[['current','V daném měsíci (za ten samý měsíc)'],['advance','Dopředu (za následující měsíc)']];
+const METHODS=[['transfer','Převodem'],['cash','Hotově'],['','Neuvedeno']];
+const methodLabel=m=>m==='cash'?'Hotově':m==='transfer'?'Převodem':'';
+const unit=id=>S.units.find(u=>u.id===id),tenant=id=>S.tenants.find(t=>t.id===id),lease=id=>S.leases.find(l=>l.id===id);
+const unitName=id=>{const u=unit(id);return u?u.name:'bez nemovitosti'};
+const tenantName=id=>{const t=tenant(id);return t?t.name:'(smazaný nájemník)'};
+const leasesOf=t=>S.leases.filter(l=>l.tenantId===t.id);
+const leasesOfUnit=u=>S.leases.filter(l=>l.unitId===u.id);
+const lActive=l=>!l.end||l.end>=TODAY;
+const tActive=t=>{if(t.status==='former')return false;if(t.status==='current')return true;const ls=leasesOf(t);return !ls.length||ls.some(lActive)};
+const activeLeaseOfUnit=u=>S.leases.find(l=>l.unitId===u.id&&lActive(l));
+const offLabel=u=>u.official==='yes'?'Oficiální':u.official==='no'?'Neoficiální':'';
+
+/* ---------- Migrace ze starého formátu (nájem u nájemníka) ---------- */
+function migrate(d){
+  d=d||{};
+  const arr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);
+  const old=arr(d.tenants).filter(Boolean);
+  if(arr(d.leases).length||!old.some(t=>'unitId' in t||'rent' in t||'start' in t))return d;
+  MIGRATED=true;
+  const units=arr(d.units).filter(Boolean).map(u=>({...u}));
+  const people=[],leases=[],byKey={},map={};
+  for(const t of old){
+    const key=[(t.name||'').trim().toLowerCase(),t.phone||'',t.email||''].join('|');
+    let p=byKey[key];
+    if(!p){p={id:t.id,name:t.name||'Bez jména',phone:t.phone||'',email:t.email||'',city:t.city||'',note:t.note||''};if(t.firstName!=null)p.firstName=t.firstName;if(t.lastName!=null)p.lastName=t.lastName;byKey[key]=p;people.push(p)}
+    else if(t.note&&!p.note.includes(t.note))p.note=(p.note?p.note+' · ':'')+t.note;
+    const l={id:'l_'+t.id,tenantId:p.id,unitId:t.unitId||'',start:t.start||'',end:t.end||'',contractType:t.contractType||'',contractUntil:t.contractUntil||'',deposit:t.deposit||'',depositNote:t.depositNote||'',trackFrom:t.trackFrom||'',openBal:t.openBal||0,_rent:+t.rent||0,_dd:t.dueDay,_rm:t.rentMode};
+    leases.push(l);map[t.id]=l;
+  }
+  units.forEach(u=>{
+    const ls=leases.filter(l=>l.unitId===u.id).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    if(!ls.length)return;
+    const cur=ls.filter(lActive).pop()||ls[ls.length-1];
+    u.rent=cur._rent;u.dueDay=cur._dd||1;u.rentMode=cur._rm||'current';
+    const hist=[];ls.forEach((l,i)=>{const last=hist[hist.length-1];if(!last||last.amount!==l._rent)hist.push({from:i?l.start:'',amount:l._rent})});
+    u.rentHist=hist.length>1?hist:[];
+  });
+  leases.forEach(l=>{delete l._rent;delete l._dd;delete l._rm});
+  const payments=arr(d.payments).filter(Boolean).map(p=>{const l=map[p.tenantId];return l?{...p,tenantId:l.tenantId,leaseId:l.id,unitId:l.unitId}:{...p}});
+  return {...d,units,tenants:people,leases,payments};
+}
+function norm(d){d=migrate(d);const o={};KEYS.forEach(k=>{const v=d&&d[k];o[k]=(Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[])).filter(x=>x&&typeof x==='object').map(x=>({...x}))});o.settings=Object.assign({taxRate:10.5,gapFrom:'2024-08',gapTo:'2026-12'},(d&&d.settings)||{});o.settings.payers=Array.isArray(o.settings.payers)?o.settings.payers.map(x=>({...x,id:x.id||uid()})):[];o.settings.ignored=Array.isArray(o.settings.ignored)?o.settings.ignored.map(x=>({...x})):[];o.payments.forEach(p=>{if(p.method==null)p.method=/hotov/i.test(p.note||'')?'cash':/převod/i.test(p.note||'')?'transfer':''});return o}
+
+/* ---------- Výpočty ---------- */
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function rentAt(u,ym){
+  const h=(u.rentHist||[]).filter(x=>x&&x.amount!=null).slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+  if(!h.length)return +u.rent||0;
+  let r=null;h.forEach(x=>{if(!x.from||x.from.slice(0,7)<=ym)r=+x.amount||0});
+  return r==null?(+h[0].amount||0):r;
+}
+function calcLease(l){
+  const u=unit(l.unitId),tf=l.trackFrom||'';
+  const mine=S.payments.filter(p=>p.leaseId===l.id);
+  const paid=sum(mine,'amount'),paidT=sum(mine.filter(p=>!tf||(p.date||'')>=tf),'amount');
+  const ch=[];
+  if(u&&l.start){
+    const dd=Math.min(Math.max(+u.dueDay||1,1),31),adv=u.rentMode==='advance';
+    let [y,m]=l.start.split('-').map(Number);
+    const nx=new Date(+TODAY.slice(0,4),+TODAY.slice(5,7),1),lim=l.end?l.end.slice(0,7):nx.getFullYear()+'-'+pad(nx.getMonth()+1);
+    while(y+'-'+pad(m)<=lim){
+      const rent=rentAt(u,y+'-'+pad(m));
+      let dy=y,dm=m;if(adv){dm--;if(dm<1){dm=12;dy--}}
+      let due=dy+'-'+pad(dm)+'-'+pad(Math.min(dd,new Date(dy,dm,0).getDate()));
+      if(adv&&due<l.start)due=l.start;
+      const per0=y+'-'+pad(m),targeted=mine.some(p=>p.forPer===per0);
+      if(rent>0&&due.slice(0,7)<=CUR&&(adv||due>=l.start||targeted)&&(!tf||due>=tf))ch.push({due,amt:rent,left:rent,per:y+'-'+pad(m)});
+      if(++m>12){m=1;y++}
+    }
+  }
+  let pool=0;const ob=+l.openBal||0;
+  if(ob>0)ch.unshift({due:addDays(tf||TODAY,-1),amt:ob,left:ob,per:(tf||TODAY).slice(0,7),open:true});else if(ob<0)pool+=-ob;
+  mine.filter(p=>!tf||(p.date||'')>=tf).forEach(p=>{const a=+p.amount||0,c=p.forPer&&ch.find(x=>!x.open&&x.per===p.forPer);if(c){const x=Math.min(c.left,a);c.left-=x;pool+=a-x}else pool+=a});
+  for(const c of ch){const x=Math.min(pool,c.left);c.left-=x;pool-=x}
+  const un=ch.filter(c=>c.left>0),over=un.filter(c=>c.due<TODAY),soon=un.filter(c=>c.due>=TODAY);
+  return{ch,paid,paidT,rent:u?rentAt(u,CUR):0,credit:pool,overdue:sum(over),soon:sum(soon),oldest:over[0]&&over[0].due,next:soon[0]&&soon[0].due};
+}
+function calcT(t){
+  const cs=leasesOf(t).map(l=>({l,c:calcLease(l)}));
+  const ch=cs.flatMap(({l,c})=>c.ch.map(x=>({...x,l}))).sort((a,b)=>a.due.localeCompare(b.due));
+  const od=ch.filter(x=>x.left>0&&x.due<TODAY),sn=ch.filter(x=>x.left>0&&x.due>=TODAY);
+  const cc=cs.map(x=>x.c);
+  return{cs,ch,paid:sum(cc,'paid'),credit:sum(cc,'credit'),rent:sum(cs.filter(x=>lActive(x.l)).map(x=>x.c),'rent'),overdue:sum(od),soon:sum(sn),oldest:od[0]&&od[0].due,next:sn[0]&&sn[0].due};
+}
+const perLabel=x=>x.open?'počáteční dluh':'za '+x.per.slice(5)+'/'+x.per.slice(0,4);
+const days=d=>Math.round((new Date(TODAY)-new Date(d))/864e5);
+function badge(c){
+  if(!c.ch.length)return c.rent>0?'<span class="b">Zatím bez předpisu</span>':'<span class="b">Bez nájemného</span>';
+  if(c.overdue>0)return`<span class="b red">Po splatnosti ${fmt(c.overdue)} · ${days(c.oldest)} dní</span>`;
+  if(c.soon>0)return`<span class="b amb">K zaplacení ${fmt(c.soon)} do ${cd(c.next)}</span>`;
+  return`<span class="b grn">Zaplaceno${c.credit>0?' · přeplatek '+fmt(c.credit):''}</span>`;
+}
+
+/* ---------- Ukládání ---------- */
+function note(s){$('#st').textContent=s}
+function save(){render();clearTimeout(t0);t0=setTimeout(persist,300)}
+function put(kind,o){if(!S[kind].includes(o))S[kind].push(o);save()}
+function drop(kind,id){
+  if(kind==='units'){
+    const ls=S.leases.filter(l=>l.unitId===id).map(l=>l.id);
+    S.payments=S.payments.filter(p=>p.unitId!==id&&!ls.includes(p.leaseId));S.leases=S.leases.filter(l=>l.unitId!==id);
+    S.costs=S.costs.filter(c=>c.unitId!==id);S.expenses.forEach(e=>{if(e.unitId===id)e.unitId=''});
+  }
+  if(kind==='tenants'){
+    const ls=S.leases.filter(l=>l.tenantId===id).map(l=>l.id);
+    S.payments=S.payments.filter(p=>p.tenantId!==id&&!ls.includes(p.leaseId));S.leases=S.leases.filter(l=>l.tenantId!==id);
+  }
+  if(kind==='leases')S.payments=S.payments.filter(p=>p.leaseId!==id);
+  S[kind]=S[kind].filter(x=>x.id!==id);save();
+}
+async function persist(skipDrive){
+  if(!canSave)return;
+  try{const data=JSON.parse(JSON.stringify({...S,version:3}));if(ref)await ref.set(data);else localStorage.setItem('nem',JSON.stringify(data));note('Uloženo · '+new Date().toLocaleTimeString('cs-CZ'));if(DV.on&&skipDrive!==true){DV.dirty=true;dsave();dSchedule()}}catch(e){note('⚠ Uložení se nepodařilo')}
+}
+
+/* ---------- Seznamy ---------- */
+function trow(t){
+  const c=calcT(t),act=tActive(t),ls=leasesOf(t),al=ls.filter(lActive);
+  let sub;
+  if(act){const one=al.length===1?unit(al[0].unitId):null;sub=`${esc(al.map(l=>unitName(l.unitId)).join(' + ')||'bez nemovitosti')} · nájem ${fmt(c.rent)}${one?' · splatnost '+esc(one.dueDay||1)+'. v měsíci':''}`}
+  else{const st=ls.map(l=>l.start).filter(Boolean).sort()[0],en=ls.map(l=>l.end).filter(Boolean).sort().pop();sub=`${esc(ls.map(l=>unitName(l.unitId)).join(' + '))} · období ${cd(st)} – ${cd(en)}`}
+  return`<div class="row${act?'':' old'}" data-a="det" data-id="${t.id}"><div class="g"><b>${esc(t.name)}</b><span class="m">${sub}</span></div><div class="r">${act?badge(c):(c.overdue>0?badge(c):'<span class="b">Bývalý · zaplaceno '+fmt(c.paid)+'</span>')}<button class="sm" data-a="pay" data-id="${t.id}">${act?'Zaplatil':'+ Platba'}</button></div></div>`;
+}
+function todoBlock(){
+  const have=bankHave(),ign=new Set((S.settings.ignored||[]).map(x=>x.key));
+  const nb=S.bank.filter(r=>r.id&&!have.has(r.id)&&r.date&&(pairMatch(r)||{}).u&&leaseFor(pairMatch(r).u.id,r.date)).length;
+  const ends=S.leases.filter(l=>!l.end||l.end>=TODAY).map(l=>({l,d:l.contractUntil||''})).filter(x=>x.d).map(x=>({...x,n:Math.round((new Date(x.d)-new Date(TODAY))/864e5)})).filter(x=>x.n<=60&&x.n>=-90).sort((a,b)=>a.n-b.n);
+  const out=[];
+  if(nb)out.push(`<div class="todo"><span class="ic">🏦</span><div class="g"><b>${nb} ${nb===1?'platba je připravená':nb<5?'platby jsou připravené':'plateb je připravených'} k zapsání</b><span class="m">poznal jsem plátce ve výpisech, nic se nezapíše bez potvrzení</span></div><button class="sm" data-a="bkCheck">Zkontrolovat</button></div>`);
+  ends.forEach(x=>out.push(`<div class="todo"><span class="ic">📅</span><div class="g"><b>${x.n>=0?'Smlouva končí za '+x.n+' '+(x.n===1?'den':x.n>=2&&x.n<=4?'dny':'dní'):'Platnost smlouvy vypršela před '+(-x.n)+' dny'}</b><span class="m">${esc(tenantName(x.l.tenantId))} · ${esc(unitName(x.l.unitId))} · ${cd(x.d)}</span></div><button class="sm" data-a="det" data-id="${x.l.tenantId}">Otevřít</button></div>`));
+  return out.length?'<h3>Co řešit dnes</h3>'+out.join(''):'';
+}
+function dash(){
+  const cm=new Map(S.tenants.map(t=>[t.id,calcT(t)])),grp=c=>c.overdue>0?0:c.soon>0?1:2;
+  const ts=S.tenants.filter(tActive).sort((a,b)=>{const x=cm.get(a.id),y=cm.get(b.id),gx=grp(x),gy=grp(y);if(gx!==gy)return gx-gy;
+    if(gx===0)return y.overdue-x.overdue||(x.oldest||'').localeCompare(y.oldest||'');
+    if(gx===1)return (x.next||'').localeCompare(y.next||'')||y.soon-x.soon;
+    return (+y.rent||0)-(+x.rent||0)||(a.name||'').localeCompare(b.name||'','cs')});
+  const od=sum(S.tenants.map(calcT),'overdue'),sn=sum(S.tenants.map(calcT),'soon');
+  const mon=sum(S.payments.filter(p=>(p.date||'').startsWith(CUR)),'amount');
+  const occ=S.units.filter(u=>activeLeaseOfUnit(u)).length;
+  return`<div class="cards">
+  <div class="card tap ${od>0?'red':'grn'}" data-a="bd" data-id="over"><div class="m">Po splatnosti celkem ›</div><div class="v">${fmt(od)}</div></div>
+  <div class="card tap" data-a="bd" data-id="soon"><div class="m">Čeká na zaplacení ›</div><div class="v">${fmt(sn)}</div></div>
+  <div class="card tap" data-a="bd" data-id="paid"><div class="m">Zaplaceno tento měsíc ›</div><div class="v">${fmt(mon)}</div></div>
+  <div class="card"><div class="m">Obsazeno</div><div class="v">${occ} / ${S.units.length}</div></div></div>
+  `+todoBlock()+`<h3>Nájemníci a stav plateb</h3>`+(ts.length?ts.map(trow).join(''):'<div class="empty">Zatím žádní nájemníci. Začněte přidáním nemovitosti a pak nájemníka, nebo naimportujte data (⚙ Záloha a import).</div>');
+}
+const segP=()=>`<div class="seg"><button class="${tab==='tenants'?'on':''}" data-a="tab" data-id="tenants">Nájemníci</button><button class="${tab==='units'?'on':''}" data-a="tab" data-id="units">Nemovitosti</button></div>`;
+function moreTab(){
+  const it=(ic,t,sub,a,id)=>`<div class="row" data-a="${a}"${id?` data-id="${id}"`:''}><div class="g"><b>${ic} ${t}</b>${sub?`<span class="m">${sub}</span>`:''}</div><span class="m">›</span></div>`;
+  return`<h2>Víc</h2><div class="menu">`+
+    it('🧾','Výdaje a pravidelné náklady','','tab','exp')+it('📊','Statistiky a daně','','tab','stats')+
+    it('🔄','Synchronizace s Googlem',DV.on?'Připojeno · '+esc(dMsg||'klepni pro synchronizaci'):'Zatím nepřipojeno','syncNow')+
+    it('🕘','Obnovit ze zálohy','Zálohy z Google Disku','dRestore')+it('⚙','Záloha a import souboru','Stáhnout, nahrát, Disk','data')+`</div>`;
+}
+function tenantsTab(){
+  const rr=new Map(S.tenants.map(t=>[t.id,+calcT(t).rent||0])),cur=S.tenants.filter(tActive).sort((a,b)=>rr.get(b.id)-rr.get(a.id)||(a.name||'').localeCompare(b.name||'','cs')),old=S.tenants.filter(t=>!tActive(t)).sort((a,b)=>{const e=t=>leasesOf(t).map(l=>l.end).sort().pop()||'';return e(b).localeCompare(e(a))});
+  return segP()+`<div class="bar"><h2>Nájemníci</h2><button class="pri" data-a="newTenant">+ Nájemník</button></div>`
+    +(cur.length?cur.map(trow).join(''):'<div class="empty">Žádní současní nájemníci.</div>')
+    +(old.length?'<h3>Bývalí nájemníci</h3>'+old.map(trow).join(''):'');
+}
+function unitsTab(){
+  return segP()+`<div class="bar"><h2>Nemovitosti</h2><button class="pri" data-a="newUnit">+ Nemovitost</button></div>`+(S.units.length?[...S.units].sort((a,b)=>{const o={'Byt':0,'Garáž':1},ta=o[a.type]??2,tb=o[b.type]??2;return ta-tb||cityRank(a.city)-cityRank(b.city)||(+b.rent||0)-(+a.rent||0)||(a.name||'').localeCompare(b.name||'','cs')}).map(u=>{
+    const l=activeLeaseOfUnit(u);
+    return`<div class="row ${u.type==='Byt'?'tb':u.type==='Garáž'?(u.city==='Štramberk'?'tg tg2':'tg'):''}" data-a="unitDet" data-id="${u.id}"><div class="g"><b>${esc(u.name)} <span class="m">· ${esc(u.type)}${u.area?' · '+esc(u.area)+' m²':''}${+u.rent?' · '+fmt(u.rent):''}</span></b><span class="m">${[esc(u.city),esc(u.address)].filter(Boolean).join(', ')}</span>${(()=>{const ps=S.payments.filter(p=>p.unitId===u.id);if(!ps.length)return'';const t=sum(ps,'amount'),x=ps.reduce((a,p)=>a+taxBase(p),0)*(+S.settings.taxRate||0)/100;return`<span class="m">Přišlo ${fmt(t)} · v čistém ${fmt(t-x)}</span>`})()}</div><div class="r">${offLabel(u)?`<span class="b ${u.official==='yes'?'blu':''}">${offLabel(u)}</span>`:''}<span class="b ${l?'grn':'amb'}">${l?esc(tenantName(l.tenantId)):'Volné'}</span></div></div>`}).join(''):'<div class="empty">Žádné nemovitosti.</div>');
+}
+function paysTab(){
+  const ps=[...S.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return`<div class="bar"><h2>Platby <span class="m">(${ps.length})</span></h2><span><button data-a="bank">🏦 Výpis</button> <button data-a="bkCheck">✔ Zkontrolovat</button> <button class="pri" data-a="newPay">+ Platba</button></span></div>`+(ps.length?ps.map(p=>`<div class="row" data-a="editPay" data-id="${p.id}"><div class="g"><b>${esc(tenantName(p.tenantId))}</b><span class="m">${cd(p.date)} · ${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.note?' · '+esc(p.note):''}</span></div><b>${fmt(p.amount)}</b></div>`).join(''):'<div class="empty">Zatím žádné platby.</div>');
+}
+const costActive=c=>c.from&&c.from.slice(0,7)<=CUR&&(!c.to||c.to.slice(0,7)>=CUR);
+function expTab(){
+  const ty=c=>{const u=unit(c.unitId);return u?(u.type==='Byt'?0:u.type==='Garáž'?1:2):3},
+    es=[...S.expenses].sort((a,b)=>ty(a)-ty(b)||(+b.amount||0)-(+a.amount||0)||(b.date||'').localeCompare(a.date||'')),
+    cs=[...S.costs].sort((a,b)=>ty(a)-ty(b)||costAmt(b)-costAmt(a)||unitName(a.unitId).localeCompare(unitName(b.unitId),'cs'));
+  const monthly=cs.filter(costActive).reduce((x,c)=>x+costAmt(c),0);
+  return`<div class="bar"><h2>Pravidelné náklady</h2><button class="pri" data-a="newCost">+ Pravidelný náklad</button></div>
+  <div class="m" style="margin-bottom:8px">Měsíčně teď celkem: <b>${fmt(monthly)}</b> (daň, fond oprav, zálohy…)</div>`
+  +(cs.length?cs.map(c=>`<div class="row" data-a="editCost" data-id="${c.id}"><div class="g"><b>${esc(unitName(c.unitId))}</b><span class="m">${esc(c.kind)}${c.name&&c.name!==c.kind?' – '+esc(c.name):''} · od ${cd(c.from)}${c.to?' do '+cd(c.to):''}${costNote(c)}</span></div><b>${fmt(costAmt(c))} <span class="m">/ měs.</span></b></div>`).join(''):'<div class="empty">Žádné pravidelné náklady.</div>')
+  +`<div class="bar" style="margin-top:22px"><h2>Jednorázové výdaje <span class="m">(${es.length})</span></h2><button class="pri" data-a="newExp">+ Výdaj</button></div>`
+  +(es.length?es.map(e=>`<div class="row" data-a="editExp" data-id="${e.id}"><div class="g"><b>${esc(unitName(e.unitId))}</b><span class="m">${cd(e.date)} · ${esc(e.category)}${e.note?' · '+esc(e.note):''}</span></div><b>${fmt(e.amount)}</b></div>`).join(''):'<div class="empty">Zatím žádné výdaje.</div>');
+}
+function render(){
+  $('#nav').innerHTML=NAV.map(([k,ic,l])=>`<button class="${navKey(tab)===k?'on':''}" data-a="tab" data-id="${k}"><i>${ic}</i>${l}</button>`).join('');
+  const inc=document.querySelector('button.inc');if(inc)inc.hidden=!(tab==='dash'||tab==='pays');
+  $('#main').innerHTML=loaded?{dash,tenants:tenantsTab,units:unitsTab,pays:paysTab,exp:expTab,stats:statsTab,more:moreTab}[tab]():'<div class="empty">Načítám data…</div>';
+}
+
+/* ---------- Formuláře ---------- */
+function openForm(title,fields,v,onSave,onDel){
+  const h=fields.map(f=>{
+    const val=v[f.k]==null?'':v[f.k];let i;
+    if(f.t==='select'){const o=f.o.some(x=>x[0]===val)?f.o:[...f.o,[val,val]];i=`<select name="${f.k}">${o.map(([a,b,c])=>`<option value="${esc(a)}"${c?' class="'+c+'"':''}${a===val?' selected':''}>${esc(b)}</option>`).join('')}</select>`}
+    else if(f.t==='area')i=`<textarea name="${f.k}" rows="2">${esc(val)}</textarea>`;
+    else i=`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.t==='number'?' step="any"':''}>`;
+    return`<label>${f.l}${i}</label>`}).join('');
+  M.innerHTML=`<div class="sheet"><h2>${esc(title)}</h2><form id="f" novalidate>${h}<div id="er" style="color:var(--red);font-size:13px;margin-top:8px"></div><div class="btns"><button type="button" class="pri" id="sv">Uložit</button><button type="button" data-a="close">Zrušit</button>${onDel?'<button type="button" class="dng" id="del">Smazat</button>':''}</div></form></div>`;
+  M.hidden=false;
+  const f=$('#f');
+  const go=()=>{const o={};new FormData(f).forEach((x,k)=>o[k]=x);try{onSave(o);M.hidden=true}catch(err){$('#er').textContent='Uložení se nepodařilo: '+((err&&err.message)||err)}};
+  f.onsubmit=e=>{e.preventDefault();go()};$('#sv').onclick=go;f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}});
+  if(onDel)$('#del').onclick=function(){if(this.dataset.s){onDel();M.hidden=true}else{this.dataset.s=1;this.textContent='Opravdu smazat?'}};
+}
+const unitOpts=()=>[['','— bez nemovitosti —'],...S.units.map(u=>[u.id,u.name])];
+const unitOptsOnly=()=>S.units.map(u=>[u.id,u.name]);
+const lab=(f,show)=>{const el=$('#f').elements[f];if(el)el.closest('label').style.display=show?'':'none'};
+let RW='';
+function unitForm(id){
+  const u=id?unit(id):{official:'',dueDay:1,rentMode:'current'};
+  openForm(id?'Upravit nemovitost':'Nová nemovitost',[
+    {k:'name',l:'Název (např. Byt 2+1, Garáž č. 3)'},{k:'type',l:'Typ',t:'select',o:TYPES.map(x=>[x,x])},
+    {k:'official',l:'Zdanění příjmů z nájmu',t:'select',o:OFFICIAL},{k:'offFrom',l:'Oficiální (zdaňuje se) až od data – dřívější platby se nezdaňují; prázdné = od začátku',t:'date'},
+    {k:'rent',l:'Měsíční nájem (Kč)',t:'number'},{k:'netRent',l:'Čisté nájemné (Kč) – část nájmu, která se zdaňuje (bez záloh na služby). Prázdné = zdaňuje se celý nájem',t:'number'},{k:'dueDay',l:'Splatnost - den v měsíci',t:'number'},{k:'rentMode',l:'Způsob placení nájemného',t:'select',o:MODES},
+    {k:'bankVs',l:'Variabilní symboly plateb (více oddělte čárkou)'},{k:'bankAcct',l:'Bankovní účty plátce (čísla účtů oddělte čárkou)'},
+    {k:'city',l:'Město',t:'select',o:[['','—'],['Kopřivnice','Kopřivnice'],['Štramberk','Štramberk']]},{k:'address',l:'Adresa'},{k:'area',l:'Plocha (m²)',t:'number'},
+    {k:'purchaseDate',l:'Datum pořízení',t:'date'},{k:'purchasePrice',l:'Kupní cena (Kč)',t:'number'},{k:'value',l:'Aktuální hodnota (Kč)',t:'number'},
+    {k:'eic',l:'EIC kód'},{k:'ean',l:'EAN kód'},{k:'policyNo',l:'Číslo pojistky'},{k:'insurancePrice',l:'Cena pojištění (Kč)',t:'number'},
+    {k:'note',l:'Poznámka',t:'area'}],u,
+    o=>{
+      o.name=(o.name||'').trim()||'Bez názvu';
+      if(id&&leasesOfUnit(u).length&&((+o.rent||0)!==(+u.rent||0)||(+o.netRent||0)!==(+u.netRent||0))){
+        const key=id+':'+(+o.rent||0)+':'+(+o.netRent||0);
+        if(RW!==key){RW=key;throw new Error('POZOR: změna nájmu nebo čistého nájemného se přepočítá ZPĚTNĚ za celé období, změní se dluhy i daně. Zvýšení od určitého data udělej zeleným tlačítkem „Změnit platby od data“. Chceš-li opravdu změnit i minulost, klepni na Uložit ještě jednou.')}
+      }
+      RW='';
+      const r=Object.assign(id?u:{id:uid(),rentHist:[]},o);if(+r.netRent>0&&+r.rent>0&&+r.netRent>+r.rent)r.netRent=+r.rent;
+      if(r.netHist&&r.netHist.length){const h=r.netHist.slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));h[h.length-1].amount=+o.netRent||0;r.netHist=h}
+      if(r.rentHist&&r.rentHist.length){const h=r.rentHist.slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));h[h.length-1].amount=+o.rent||0;r.rentHist=h}
+      put('units',r);
+    },
+    id?()=>drop('units',id):null);
+}
+
+function chgForm(id){
+  const u=unit(id);if(!u)return;
+  const act=S.costs.filter(c=>c.unitId===id&&c.kind!=='Daň'&&(!c.to||c.to.slice(0,7)>=CUR)&&(c.from||'').slice(0,7)<=CUR);
+  const fields=[{k:'rent',l:'Celý měsíční nájem (Kč)',t:'number'},{k:'netRent',l:'Z toho čisté nájemné (Kč) – zdaňuje se. Prázdné = zdaňuje se celý nájem',t:'number'},
+    ...act.map(c=>({k:'c_'+c.id,l:(c.kind+(c.name&&c.name!==c.kind?' – '+c.name:''))+' (Kč měsíčně)',t:'number'})),
+    {k:'from',l:'Nové částky platí od měsíce (od jeho 1. dne). Změní se jen to, co přepíšeš.',t:'month'}];
+  const v={rent:u.rent||'',netRent:u.netRent||'',from:addMonth(CUR,1)};act.forEach(c=>{v['c_'+c.id]=c.amount});
+  openForm('Změnit platby od data – '+u.name,fields,v,o=>{
+    if(!/^\d{4}-\d\d$/.test(o.from))throw new Error('Vyplňte měsíc, od kterého nové částky platí');
+    const d0=o.from+'-01',prevEnd=addDays(d0,-1),srt=(a,b)=>(a.from||'').localeCompare(b.from||'');
+    const r0=+u.rent||0,n0=+u.netRent||0,r1=+o.rent||0;let n1=+o.netRent||0,n=0;
+    if(r1!==r0){const h=(u.rentHist&&u.rentHist.length?u.rentHist:[{from:'',amount:r0}]).filter(x=>x.from!==d0);h.push({from:d0,amount:r1});h.sort(srt);u.rentHist=h;u.rent=h[h.length-1].amount;n++}
+    if(n1>0&&r1>0&&n1>r1)n1=r1;
+    if(n1!==n0){const h=(u.netHist&&u.netHist.length?u.netHist:[{from:'',amount:n0}]).filter(x=>x.from!==d0);h.push({from:d0,amount:n1});h.sort(srt);u.netHist=h;u.netRent=h[h.length-1].amount;n++}
+    act.forEach(c=>{
+      const nv=+o['c_'+c.id]||0;if(nv===(+c.amount||0))return;n++;
+      if((c.from||'').slice(0,7)>=o.from){c.amount=nv;return}
+      S.costs.push({id:uid(),unitId:c.unitId,kind:c.kind,name:c.name,amount:nv,from:d0,to:c.to||''});
+      c.to=prevEnd;
+    });
+    if(!n)throw new Error('Nic jste nezměnil. Přepište aspoň jednu částku.');
+    put('units',u);setTimeout(()=>unitDet(id),0);
+  });
+}
+function rentForm(id){
+  const u=unit(id);
+  openForm('Změnit nájem od data – '+u.name,[{k:'from',l:'Nová výše platí od data',t:'date'},{k:'amount',l:'Nový měsíční nájem (Kč)',t:'number'}],
+    {from:addDays(CUR+'-01',32).slice(0,8)+'01',amount:u.rent||''},
+    o=>{
+      if(!o.from)throw new Error('Vyberte datum, od kdy nová výše platí');
+      const h=(u.rentHist&&u.rentHist.length?u.rentHist:[{from:'',amount:+u.rent||0}]).filter(x=>x.from!==o.from);
+      h.push({from:o.from,amount:+o.amount||0});h.sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+      u.rentHist=h;u.rent=h[h.length-1].amount;put('units',u);
+    });
+}
+function tenantForm(id){
+  const t=id?tenant(id):{};
+  if(id&&t.lastName==null&&t.name){const w=t.name.trim().split(/\s+/);t.lastName=w.length>1?w.pop():'';t.firstName=w.join(' ')}
+  openForm(id?'Upravit nájemníka':'Nový nájemník',[
+    {k:'firstName',l:'Jméno'},{k:'lastName',l:'Příjmení'},{k:'phone',l:'Telefon',t:'tel'},{k:'email',l:'E-mail',t:'email'},{k:'city',l:'Město'},{k:'note',l:'Poznámka',t:'area'}],t,
+    o=>{o.name=(o.firstName+' '+o.lastName).trim()||'Bez jména';put('tenants',id?Object.assign(t,o):{id:uid(),...o})},
+    id?()=>drop('tenants',id):null);
+}
+/* výběr nájemníka: nahoře volní (bez nemovitosti), pak ti s nemovitostí, dole bývalí s přeškrtnutým jménem */
+const strike=n=>[...String(n||'')].map(c=>c===' '?c:c+'\u0336').join('');
+function tenantOpts(){
+  const g=t=>!tActive(t)?2:leasesOf(t).some(lActive)?1:0;
+  return [...S.tenants].sort((a,b)=>g(a)-g(b)||(a.name||'').localeCompare(b.name||'','cs')).map(t=>[t.id,g(t)===2?strike(t.name):t.name,g(t)===0?'ofree':'']);
+}
+function leaseForm(id,unitId,tenantId){
+  const l=id?lease(id):{unitId:unitId||'',tenantId:tenantId||'',start:TODAY};
+  const F=[{k:'unitId',l:'Nemovitost',t:'select',o:unitOptsOnly()}];
+  if(!id)F.push({k:'tenantId',l:'Nájemník',t:'select',o:[['','— nový nájemník (vyplňte níže) —'],...tenantOpts()]},
+    {k:'nFirst',l:'Nový nájemník – jméno'},{k:'nLast',l:'Nový nájemník – příjmení'},{k:'nPhone',l:'Nový nájemník – telefon',t:'tel'},{k:'nEmail',l:'Nový nájemník – e-mail',t:'email'});
+  F.push({k:'start',l:'Nájem od',t:'date'},{k:'end',l:'Nájem do (nepovinné)',t:'date'},
+    {k:'contractType',l:'Typ smlouvy',t:'select',o:[['','—'],['Doba neurčitá','Doba neurčitá'],['Doba určitá','Doba určitá']]},{k:'contractUntil',l:'Platnost smlouvy do',t:'date'},
+    {k:'goOff',l:'Zdanění nemovitosti',t:'select',o:[['','Neměnit'],['yes','Od začátku tohoto nájmu oficiální (zdaňuje se)']]},{k:'newRent',l:'Nový nájem celkem (Kč/měsíc) – platí od data „Nájem od“; nechte prázdné, pokud se nájem nemění',t:'number'},{k:'deposit',l:'Kauce (Kč)',t:'number'},{k:'depositPaid',l:'Kauce zaplacena (Kč)',t:'number'},{k:'depositNote',l:'Poznámka ke kauci'},
+    {k:'trackFrom',l:'Dluhy sledovat od data (nepovinné; dřívější splatnosti a platby se do dluhů nepočítají)',t:'date'},
+    {k:'openBal',l:'Počáteční dluh k tomuto datu (Kč; přeplatek zadejte se znaménkem mínus)',t:'number'});
+  openForm(id?'Upravit nájem':'Přiřadit nájemníka k nemovitosti',F,l,
+    o=>{
+      if(!o.unitId)throw new Error('Vyberte nemovitost');
+      let tid=id?l.tenantId:o.tenantId;
+      if(!id){
+        if(!tid){
+          const name=((o.nFirst||'')+' '+(o.nLast||'')).trim();
+          if(!name)throw new Error('Vyberte nájemníka, nebo vyplňte jméno nového');
+          const p={id:uid(),name,firstName:o.nFirst||'',lastName:o.nLast||'',phone:o.nPhone||'',email:o.nEmail||'',city:'',note:''};
+          tid=p.id;S.tenants.push(p);
+        }
+        const busy=S.leases.find(x=>x.unitId===o.unitId&&lActive(x)&&(!o.start||!x.end||x.end>=o.start));
+        if(busy&&(!o.end||!o.start||o.start<=TODAY))throw new Error('Nemovitost už má aktuálního nájemníka ('+tenantName(busy.tenantId)+'). Nejdřív u něj ukončete nájem.');
+      }
+      if(!id&&o.goOff==='yes'){const u=unit(o.unitId);if(u&&u.official!=='yes'){u.official='yes';u.offFrom=o.start||'';put('units',u)}}
+      if(!id&&o.newRent!==''&&o.newRent!=null&&o.start){
+        const u=unit(o.unitId),nr=+o.newRent;if(!(nr>=0))throw new Error('Nový nájem musí být číslo');
+        if(u&&nr!==rentAt(u,o.start.slice(0,7))){
+          const h=(u.rentHist&&u.rentHist.length?u.rentHist:[{from:'',amount:+u.rent||0}]).filter(x=>x.from!==o.start);
+          h.push({from:o.start,amount:nr});h.sort((x,y)=>(x.from||'').localeCompare(y.from||''));
+          u.rentHist=h;u.rent=h[h.length-1].amount;put('units',u);
+        }
+      }
+      const d={unitId:o.unitId,start:o.start||'',end:o.end||'',contractType:o.contractType,contractUntil:o.contractUntil,deposit:o.deposit,depositPaid:o.depositPaid,depositNote:o.depositNote,trackFrom:o.trackFrom,openBal:o.openBal};
+      if(id&&!(+o.depositPaid>0))S.bank.forEach(r=>{if(r.dep===id)delete r.dep});
+      if(id){S.payments.forEach(p=>{if(p.leaseId===id)p.unitId=o.unitId});Object.assign(l,d);const tt=tenant(l.tenantId);if(tt)tt.status='';put('leases',l)}
+      else{const tt=tenant(tid);if(tt)tt.status='';put('leases',{id:uid(),tenantId:tid,...d})}
+    },
+    id?()=>drop('leases',id):null);
+  if(!id){const f=$('#f'),sync=()=>['nFirst','nLast','nPhone','nEmail'].forEach(k=>lab(k,!f.elements.tenantId.value));f.elements.tenantId.addEventListener('change',sync);sync()}
+}
+function endForm(id){
+  const l=lease(id);
+  openForm('Ukončit nájem – '+tenantName(l.tenantId)+' ('+unitName(l.unitId)+')',[{k:'end',l:'Nájem končí dne',t:'date'}],{end:l.end&&l.end>=TODAY?l.end:TODAY},
+    o=>{
+      if(!o.end)throw new Error('Vyberte datum ukončení');
+      if(l.start&&o.end<l.start)throw new Error('Datum ukončení je před začátkem nájmu');
+      l.end=o.end;const tt=tenant(l.tenantId);if(tt)tt.status='';save();
+    });
+}
+function formerForm(id){
+  const t=tenant(id),al=leasesOf(t).filter(lActive);
+  openForm('Bývalý nájemník – '+t.name,[{k:'end',l:al.length?'Nájmy končí dne ('+al.length+' ukončím)':'Převést mezi bývalé ke dni (nemá aktivní nájem)',t:'date'}],{end:TODAY},
+    o=>{
+      if(!o.end)throw new Error('Vyberte datum');
+      if(al.some(l=>l.start&&o.end<l.start))throw new Error('Datum ukončení je před začátkem některého nájmu');
+      al.forEach(l=>{if(!l.end||l.end>o.end)l.end=o.end});t.status='former';save();setTimeout(()=>detail(id),0);
+    });
+}
+function restoreTenant(id){const t=tenant(id);t.status='current';save();detail(id)}
+function payForm(id,tid,uid0){
+  if(id){
+    const p=S.payments.find(x=>x.id===id);
+    openForm('Upravit platbu – '+tenantName(p.tenantId),[{k:'unitId',l:'Nemovitost',t:'select',o:unitOptsOnly()},{k:'date',l:'Datum platby',t:'date'},{k:'amount',l:'Částka (Kč)',t:'number'},{k:'method',l:'Způsob platby',t:'select',o:METHODS},{k:'off',l:'Zdanění hotovostní platby',t:'select',o:[['','Podle nemovitosti (výchozí)'],['yes','Oficiální (zdaňuje se)'],['no','Neoficiální (bez daně)']]},{k:'forPer',l:'Započítat na měsíc',t:'select',o:[['','automaticky (nejstarší dluh)'],...(()=>{const L=S.leases.find(x=>x.id===p.leaseId);return L?calcLease(L).ch.filter(x=>!x.open).map(x=>[x.per,perLbl(x.per)]):[]})()]},{k:'note',l:'Poznámka'}],p,
+      o=>{
+        if(o.unitId!==p.unitId){
+          const l=S.leases.find(x=>x.unitId===o.unitId&&lActive(x));
+          if(!l)throw new Error('Nemovitost nemá aktuálního nájemníka');
+          p.unitId=o.unitId;p.leaseId=l.id;p.tenantId=l.tenantId;
+        }
+        p.date=o.date||TODAY;p.amount=+o.amount||0;p.method=o.method;p.off=o.method==='transfer'?'':o.off;p.note=o.note;if(o.forPer)p.forPer=o.forPer;else delete p.forPer;save();const b=DT;if(b)setTimeout(()=>detail(b),0);
+      },()=>{const b=DT;drop('payments',id);if(b)setTimeout(()=>detail(b),0)});
+    {const f=$('#f'),sy=()=>lab('off',f.elements.method.value!=='transfer');f.elements.method.addEventListener('change',sy);sy();['unitId','date','forPer'].forEach(k=>f.elements[k]&&f.elements[k].addEventListener('change',()=>offHint(f)));offHint(f)}
+    return;
+  }
+  const occ=S.leases.filter(l=>lActive(l)||(tid&&l.tenantId===tid)).filter(l=>unit(l.unitId)&&tenant(l.tenantId));
+  if(!occ.length){tab='units';save();note('Nejdřív přiřaďte nájemníka k nemovitosti');return}
+  const tens=[...new Map(occ.map(l=>[l.tenantId,tenant(l.tenantId)])).values()];
+  const startT=tid&&tens.some(t=>t.id===tid)?tid:'';
+  const startU=uid0||(startT?(occ.find(l=>l.tenantId===startT&&lActive(l))||occ.find(l=>l.tenantId===startT)).unitId:occ[0].unitId);
+  openForm('Nová platba',[
+    {k:'mode',l:'Vybrat podle',t:'select',o:[['tenant','Nájemníka'],['unit','Nemovitosti']]},
+    {k:'tenantId',l:'Nájemník',t:'select',o:tens.map(t=>[t.id,t.name])},
+    {k:'unitId',l:'Nemovitost',t:'select',o:occ.map(l=>[l.unitId,unitName(l.unitId)])},
+    {k:'date',l:'Datum platby',t:'date'},{k:'amount',l:'Částka (Kč)',t:'number'},{k:'method',l:'Způsob platby',t:'select',o:METHODS},{k:'off',l:'Zdanění hotovostní platby',t:'select',o:[['','Podle nemovitosti (výchozí)'],['yes','Oficiální (zdaňuje se)'],['no','Neoficiální (bez daně)']]},{k:'note',l:'Poznámka'}],
+    {mode:startT?'tenant':(uid0?'unit':'tenant'),tenantId:startT||(tens[0]&&tens[0].id),unitId:startU,date:TODAY,method:'transfer'},
+    o=>{
+      const l=occ.find(x=>x.unitId===o.unitId&&(o.mode==='unit'||x.tenantId===o.tenantId));
+      if(!l)throw new Error('Vyberte nemovitost, ke které nájemník patří');
+      const np={unitId:l.unitId,leaseId:l.id,tenantId:l.tenantId,date:o.date||TODAY,amount:+o.amount||0,method:o.method,off:o.method==='transfer'?'':o.off,note:o.note};setTimeout(()=>addPayments([np]),0);
+    });
+  const f=$('#f');
+  const offSync=()=>lab('off',f.elements.method.value!=='transfer');f.elements.method.addEventListener('change',offSync);offSync();
+  ['unitId','date','tenantId','mode'].forEach(k=>f.elements[k]&&f.elements[k].addEventListener('change',()=>offHint(f)));offHint(f);
+  const pick=()=>{const u=f.elements.unitId.value,t=f.elements.tenantId.value,byU=f.elements.mode.value==='unit';return occ.find(x=>x.unitId===u&&(byU||x.tenantId===t))};
+  const fill=()=>{offHint(f);if(f.elements.amount.dataset.touched)return;const l=pick();if(l){const c=calcLease(l);f.elements.amount.value=c.overdue||c.soon||c.rent||''}};
+  const sync=(keep)=>{
+    const byU=f.elements.mode.value==='unit',sel=f.elements.unitId,cur=sel.value;
+    lab('tenantId',!byU);
+    const list=byU?occ:occ.filter(x=>x.tenantId===f.elements.tenantId.value);
+    sel.innerHTML=list.map(x=>`<option value="${esc(x.unitId)}">${esc(unitName(x.unitId)+(byU?' · '+tenantName(x.tenantId):''))}</option>`).join('');
+    if(keep&&list.some(x=>x.unitId===cur))sel.value=cur;
+    fill();
+  };
+  f.elements.amount.addEventListener('input',()=>{f.elements.amount.dataset.touched=1});
+  f.elements.mode.addEventListener('change',()=>sync(false));f.elements.tenantId.addEventListener('change',()=>sync(false));f.elements.unitId.addEventListener('change',fill);
+  sync(true);
+}
+function costForm(id,uid0){
+  const c=id?S.costs.find(x=>x.id===id):{unitId:uid0||'',kind:'Daň',from:TODAY.slice(0,8)+'01'};
+  openForm(id?'Upravit pravidelný náklad':'Nový pravidelný náklad (měsíčně)',[
+    {k:'unitId',l:'Nemovitost',t:'select',o:unitOpts()},{k:'kind',l:'Druh',t:'select',o:KINDS.map(x=>[x,x])},{k:'name',l:'Název (nepovinné)'},
+    {k:'amount',l:'Částka za měsíc (Kč; u druhu Daň se nepoužije, daň se počítá sama z nájmu)',t:'number'},{k:'from',l:'Platí od',t:'date'},{k:'to',l:'Platí do (nepovinné)',t:'date'}],c,
+    o=>{o.amount=+o.amount||0;put('costs',id?Object.assign(c,o):{id:uid(),...o})},
+    id?()=>drop('costs',id):null);
+}
+function expForm(id,uid0){
+  const e=id?S.expenses.find(x=>x.id===id):{unitId:uid0||'',date:TODAY,category:'Oprava'};
+  openForm(id?'Upravit výdaj':'Nový výdaj',[
+    {k:'unitId',l:'Nemovitost',t:'select',o:unitOpts()},{k:'date',l:'Datum',t:'date'},{k:'amount',l:'Částka (Kč)',t:'number'},
+    {k:'category',l:'Kategorie',t:'select',o:CATS.map(x=>[x,x])},{k:'note',l:'Poznámka'}],e,
+    o=>{o.amount=+o.amount||0;o.date=o.date||TODAY;put('expenses',id?Object.assign(e,o):{id:uid(),...o})},
+    id?()=>drop('expenses',id):null);
+}
+
+/* ---------- Detaily ---------- */
+const r2=(a,b)=>b===''||b==null?'':`<span>${a}</span><span>${b}</span>`;
+const rentText=u=>`${fmt(u.rent)} měsíčně, splatnost ${esc(u.dueDay||1)}. · ${u.rentMode==='advance'?'platí se dopředu':'platí se v daném měsíci'}`;
+let DT='';
+function detail(id){DT=id;
+  const t=tenant(id),c=calcT(t),act=tActive(t);
+  const st=x=>x.left===0?'Zaplaceno':x.left<x.amt?'Částečně, chybí '+fmt(x.left):x.due<TODAY?'Po splatnosti':'Čeká';
+  const ps=S.payments.filter(p=>p.tenantId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const yrs={};ps.forEach(p=>{const y=(p.date||'').slice(0,4);yrs[y]=(yrs[y]||0)+(+p.amount||0)});
+  const ls=[...leasesOf(t)].sort((a,b)=>(b.start||'').localeCompare(a.start||'')),debt=sum(c.ch,'left');
+  M.innerHTML=`<div class="sheet"><h2>${esc(t.name)}</h2>${act?badge(c):'<span class="b">Bývalý nájemník</span>'}
+  <h3>Údaje</h3><div class="kv">${r2('Telefon',esc(t.phone||'–'))}${r2('E-mail',esc(t.email||'–'))}${r2('Město',esc(t.city))}${r2('Poznámka',esc(t.note))}
+  <span>Zaplaceno celkem</span><span><b>${fmt(c.paid)}</b> (${ps.length} ${ps.length===1?'platba':ps.length>=2&&ps.length<=4?'platby':'plateb'}${ps.length?', poslední '+cd(ps[0].date):''})</span>
+  <span>Nájem teď celkem</span><span>${fmt(c.rent)} měsíčně</span></div>
+  <h3>Nemovitosti a nájmy</h3>${ls.length?ls.map(l=>{const u=unit(l.unitId)||{},lc=calcLease(l);return`<div class="card lease"><div class="r" style="justify-content:space-between"><b>${esc(u.name||'bez nemovitosti')}</b>${lActive(l)?badge(lc):'<span class="b">Ukončený</span>'}</div>
+    <div class="kv" style="margin-top:6px">${r2('Nájem',lActive(l)?rentText(u):'')}<span>Období</span><span>${cd(l.start)} – ${l.end?cd(l.end):'neurčito'}</span>${r2('Smlouva',esc((l.contractType||'')+(l.contractUntil?' do '+cd(l.contractUntil):'')))}${+l.deposit?r2('Kauce',fmt(l.deposit)+(l.depositNote?' · '+esc(l.depositNote):'')):''}${+l.depositPaid?r2('Kauce zaplacena',fmt(l.depositPaid)+(l.depositPaidDate?' · '+cd(l.depositPaidDate):'')):''}${r2('Sledování dluhů od',l.trackFrom?cd(l.trackFrom):'')}${+l.openBal?r2('Počáteční '+(l.openBal>0?'dluh':'přeplatek'),fmt(Math.abs(l.openBal))):''}</div>
+    <div class="btns">${lActive(l)?`<button class="dng sm" data-a="endLease" data-id="${l.id}">Ukončit nájem</button>`:''}<button class="sm" data-a="editLease" data-id="${l.id}">Upravit nájem</button><button class="sm" data-a="unitDet" data-id="${esc(l.unitId)}">Detail nemovitosti</button></div></div>`}).join(''):'<div class="m">Zatím nemá žádnou nemovitost.</div>'}
+  <h3>Dluhy dohromady</h3><div class="kv">${debt>0?'<span>Nedoplatek</span><span class="neg"><b>'+fmt(debt)+'</b></span>':c.credit>0?'<span>Přeplatek</span><span class="pos">'+fmt(c.credit)+'</span>':'<span>Stav</span><span class="pos">Bez dluhu</span>'}</div>
+  ${(()=>{const h=ls.map(monthStrip).join('');return h?'<h3>Měsíce</h3>'+h+'<div class="m"><span class="mc ok">zaplaceno</span><span class="mc bad">dluh</span><span class="mc wait">čeká</span><span class="mc pre">předplaceno</span></div>':''})()}
+  ${c.ch.length?'<table style="margin-top:8px">'+[...c.ch].reverse().slice(0,24).map(x=>`<tr><td>${cd(x.due)}</td><td class="m">${esc(unitName(x.l.unitId))} · ${perLabel(x)}</td><td class="n">${fmt(x.amt)}</td><td>${st(x)}</td></tr>`).join('')+'</table>':''}
+  ${Object.keys(yrs).length?'<h3>Platby po letech</h3><table>'+Object.keys(yrs).sort().reverse().map(y=>`<tr><td>${esc(y)}</td><td class="n">${fmt(yrs[y])}</td></tr>`).join('')+'</table>':''}
+  <h3>Bankovní účty plátce</h3>${payersOf(t).length?payersOf(t).map(x=>`<div class="row" data-a="payerEdit" data-id="${x.id}"><div class="g"><b>${esc(x.name||'(bez názvu)')}</b><span class="m">${esc(x.acct||'bez čísla účtu')} · ${esc(unitName(x.unitId))} · ${x.always?'jakákoli částka':fmt(x.amount)}</span></div><span class="m">Upravit</span></div>`).join(''):'<div class="m">Zatím žádné. Doplní se při importu výpisu z banky.</div>'}
+  <h3>Historie plateb</h3>${ps.length?'<table>'+ps.slice(0,3).map(p=>`<tr data-a="editPay" data-id="${p.id}" style="cursor:pointer"><td>${cd(p.date)}</td><td class="n">${fmt(p.amount)}</td><td class="m">${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.forPer?' · za '+perLbl(p.forPer):''}${p.note?' · '+esc(p.note):''}</td></tr>`).join('')+'</table>'+(ps.length>3?'<details class="more"><summary>Zobrazit dalších '+(ps.length-3)+' plateb</summary><table>'+ps.slice(3).map(p=>`<tr data-a="editPay" data-id="${p.id}" style="cursor:pointer"><td>${cd(p.date)}</td><td class="n">${fmt(p.amount)}</td><td class="m">${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.forPer?' · za '+perLbl(p.forPer):''}${p.note?' · '+esc(p.note):''}</td></tr>`).join('')+'</table></details>':''):'<span class="m">Zatím žádné.</span>'}
+  <div class="btns"><button class="pri" data-a="pay" data-id="${id}">+ Platba</button><button data-a="newLeaseT" data-id="${id}">+ Další nemovitost</button><button data-a="pairPay" data-id="${id}">Spárovat platbu</button><button data-a="fillPay" data-id="${id}">Doplnit platby za období</button><button data-a="editTenant" data-id="${id}">Upravit</button>${act?`<button class="dng" data-a="tFormer" data-id="${id}">Bývalý nájemník</button>`:`<button data-a="tRestore" data-id="${id}">Vrátit mezi současné</button>`}<button data-a="close">Zavřít</button></div></div>`;
+  M.hidden=false;
+}
+function unitDet(id){DT='';
+  const u=unit(id),ls=[...leasesOfUnit(u)].sort((a,b)=>(b.start||'').localeCompare(a.start||'')),al=ls.filter(lActive);
+  const cs=S.costs.filter(c=>c.unitId===id),es=S.expenses.filter(e=>e.unitId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const inc=sum(S.payments.filter(p=>p.unitId===id),'amount');
+  const utax=S.payments.filter(p=>p.unitId===id).reduce((x,p)=>x+taxBase(p),0)*(+S.settings.taxRate||0)/100;
+  const hist=(u.rentHist||[]).slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+  M.innerHTML=`<div class="sheet"><h2>${esc(u.name)}</h2>
+  <div class="kv">${r2('Typ',esc(u.type))}${r2('Zdanění',offLabel(u))}<span>Nájem</span><span><b>${rentText(u)}</b></span>${r2('Město',esc(u.city))}${r2('Adresa',esc(u.address))}${r2('Plocha',u.area?esc(u.area)+' m²':'')}
+  ${r2('Pořízeno',u.purchaseDate?cd(u.purchaseDate):'')}${r2('Kupní cena',+u.purchasePrice?fmt(u.purchasePrice):'')}${r2('Aktuální hodnota',+u.value?fmt(u.value):'')}
+  ${r2('EIC',esc(u.eic))}${r2('EAN',esc(u.ean))}${r2('Číslo pojistky',esc(u.policyNo))}${r2('Cena pojištění',+u.insurancePrice?fmt(u.insurancePrice):'')}${r2('Poznámka',esc(u.note))}
+  ${r2('Variabilní symbol plateb',u.bankVs)}${r2('Bankovní účty plátce',u.bankAcct)}${+u.netRent&&+u.rent?r2('Z toho čisté nájemné (zdaňuje se)',fmt(u.netRent))+r2('Z toho zálohy a služby (nezdaňuje se)',fmt(Math.max(0,u.rent-u.netRent))):''}<span>Přišlo celkem</span><span><b>${fmt(inc)}</b></span><span>Odhad daně (${rateTxt()} %)</span><span>${fmt(utax)}</span><span>V čistém po zdanění</span><span><b>${fmt(inc-utax)}</b></span><span>Výdaje (jednorázové)</span><span>${fmt(sum(es,'amount'))}</span></div>
+  <div class="r" style="gap:6px;align-items:center;margin-top:10px"><span class="m">Hotovostní platby:</span><button class="sm ${u.official==='yes'?'grn':''}" data-a="setOff" data-id="${id}" data-v="yes">Oficiálně</button><button class="sm ${u.official==='no'?'dng':''}" data-a="setOff" data-id="${id}" data-v="no">Neoficiálně</button></div><div class="m" style="font-size:12px">Platby převodem se zdaňují vždy. U hotovosti lze zdanění změnit u každé platby zvlášť.</div>
+  <h3>Aktuální nájemník</h3>${al.length?al.map(l=>`<div class="row" data-a="det" data-id="${l.tenantId}"><div class="g"><b>${esc(tenantName(l.tenantId))}</b><span class="m">od ${cd(l.start)}${l.end?' do '+cd(l.end):''}</span></div><div class="r">${badge(calcLease(l))}<button class="dng sm" data-a="endLease" data-id="${l.id}">Ukončit nájem</button></div></div>`).join(''):`<div class="empty" style="padding:14px"><div style="margin-bottom:8px">Nemovitost je volná.</div><button class="pri" data-a="newLease" data-id="${id}">+ Přiřadit nájemníka</button></div>`}
+  ${hist.length>1?'<h3>Historie nájmu</h3><table>'+hist.map((x,i)=>`<tr><td>${x.from?'od '+cd(x.from):'původně'}</td><td class="n">${fmt(x.amount)}</td><td class="n">${x.from?`<button class="sm" data-a="rentDel" data-id="${id}:${i}">✕</button>`:''}</td></tr>`).join('')+'</table>':''}
+  ${(u.netHist||[]).length>1?'<h3>Historie čistého nájemného</h3><table>'+u.netHist.slice().sort((a,b)=>(a.from||'').localeCompare(b.from||'')).map(x=>`<tr><td>${x.from?'od '+cd(x.from):'původně'}</td><td class="n">${fmt(x.amount)}</td></tr>`).join('')+'</table>':''}
+  ${ls.length>al.length?'<h3>Dřívější nájemníci</h3>'+ls.filter(l=>!lActive(l)).map(l=>`<div class="row old" data-a="det" data-id="${l.tenantId}"><div class="g"><b>${esc(tenantName(l.tenantId))}</b><span class="m">${cd(l.start)} – ${cd(l.end)}</span></div><span class="b">${fmt(sum(S.payments.filter(p=>p.leaseId===l.id),'amount'))}</span></div>`).join(''):''}
+  <h3>Pravidelné měsíční náklady</h3>${cs.length?cs.map(c=>`<div class="row" data-a="editCost" data-id="${c.id}"><div class="g"><b>${esc(c.kind)}${c.name&&c.name!==c.kind?' – '+esc(c.name):''}</b><span class="m">od ${cd(c.from)}${c.to?' do '+cd(c.to):''}${costNote(c)}</span></div><b>${fmt(costAmt(c))}</b></div>`).join(''):'<div class="m">Žádné.</div>'}
+  <h3>Výdaje</h3>${es.length?es.map(e=>`<div class="row" data-a="editExp" data-id="${e.id}"><div class="g"><b>${esc(e.category)}</b><span class="m">${cd(e.date)}${e.note?' · '+esc(e.note):''}</span></div><b>${fmt(e.amount)}</b></div>`).join(''):'<div class="m">Žádné.</div>'}
+  <div class="btns"><button class="dng" data-a="editUnit" data-id="${id}" title="Přepíše nájem zpětně za celé období">Upravit</button><button class="grn" data-a="rentChange" data-id="${id}">Změnit platby od data</button>${al.length?'':`<button data-a="newLease" data-id="${id}">Přiřadit nájemníka</button>`}<button data-a="newCostU" data-id="${id}">+ Pravidelný náklad</button><button data-a="newExpU" data-id="${id}">+ Výdaj</button><button data-a="close">Zavřít</button></div></div>`;
+  M.hidden=false;
+}
+
+/* ---------- Statistiky ---------- */
+let statYear=+TODAY.slice(0,4);
+const MON=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+const netAt=(u,ym)=>{const h=(u.netHist||[]).filter(x=>x&&x.amount!=null).slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));if(!h.length)return +u.netRent||0;let r=null;h.forEach(x=>{if(!x.from||x.from.slice(0,7)<=ym)r=+x.amount||0});return r==null?(+h[0].amount||0):r};
+const taxBase=p=>{const u=unit(p.unitId||(lease(p.leaseId)||{}).unitId),ym=(p.forPer||p.date||'').slice(0,7);if(!payOff(p))return 0;const a=+p.amount||0,r=rentAt(u,ym),n=netAt(u,ym);return r>0&&n>0?a*Math.min(1,n/r):a};
+const isOff=p=>payOff(p);
+function regIn(ym){return S.costs.reduce((s,c)=>{if(!c.from||c.kind==='Daň')return s;const f=c.from.slice(0,7),to=(c.to||'').slice(0,7)||'9999-99';return s+(ym>=f&&ym<=to&&ym<=CUR?(+c.amount||0):0)},0)}
+function regAll(){return S.costs.reduce((s,c)=>{if(!c.from||c.kind==='Daň')return s;const f=c.from.slice(0,7),to=(c.to||'').slice(0,7),e=(!to||to>CUR)?CUR:to;const n=(+e.slice(0,4)-+f.slice(0,4))*12+(+e.slice(5,7))-(+f.slice(5,7))+1;return s+(n>0?n*(+c.amount||0):0)},0)}
+const zis=v=>`<span class="${v<0?'neg':v>0?'pos':''}">${fmt(v)}</span>`;
+const rateTxt=()=>String(+S.settings.taxRate||0).replace('.',',');
+/* měsíční částka pravidelného nákladu; druh Daň se počítá automaticky ze sazby a čistého nájemného */
+function costAmt(c){
+  if(c.kind!=='Daň')return +c.amount||0;
+  const u=unit(c.unitId),ym=c.to&&c.to.slice(0,7)<CUR?c.to.slice(0,7):CUR;if(!offAt(u,ym))return 0;
+  const r=rentAt(u,ym),n=netAt(u,ym);
+  return Math.round((r>0&&n>0?Math.min(n,r):r)*(+S.settings.taxRate||0))/100;
+}
+const costNote=c=>c.kind==='Daň'?(offAt(unit(c.unitId),CUR)?' · automaticky '+rateTxt()+' % z čistého nájemného':' · nezdaňuje se, 0 Kč'):'';
+function gapForm(){
+  openForm('Období bez zadaných plateb (černě v grafu)',[{k:'gapFrom',l:'První měsíc černého období (např. 2024-08)',t:'month'},{k:'gapTo',l:'První měsíc, který je znovu modrý (např. 2026-12)',t:'month'}],{gapFrom:S.settings.gapFrom||'2024-08',gapTo:S.settings.gapTo||'2026-12'},
+    o=>{if(!/^\d{4}-\d\d$/.test(o.gapFrom)||!/^\d{4}-\d\d$/.test(o.gapTo))throw new Error('Vyplňte oba měsíce');S.settings.gapFrom=o.gapFrom;S.settings.gapTo=o.gapTo;save()});
+}
+function taxForm(){
+  openForm('Sazba daně z oficiálních příjmů',[{k:'taxRate',l:'Odhad daně v % z hrubého nájmu u oficiálních nemovitostí (při paušálu 30 % a sazbě 15 % vychází 10,5 %)',t:'number'}],{taxRate:S.settings.taxRate},
+    o=>{S.settings.taxRate=Math.max(0,Math.min(100,+String(o.taxRate).replace(',','.')||0));save()});
+}
+function taxBlock(ps,rate){
+  const by={};
+  ps.filter(p=>p.date.slice(0,4)===String(statYear)&&isOff(p)).forEach(p=>{const uid0=p.unitId||(lease(p.leaseId)||{}).unitId,o=by[uid0]||(by[uid0]={g:0,t:0});o.g+=+p.amount||0;o.t+=taxBase(p)});
+  const ks=Object.keys(by),G=ks.reduce((x,k)=>x+by[k].g,0),Tb=ks.reduce((x,k)=>x+by[k].t,0),tax=Tb*rate;
+  if(!ks.length)return`<h3>Pro daňové přiznání ${statYear}</h3><div class="m">V roce ${statYear} nejsou žádné platby u oficiálních nemovitostí.</div>`;
+  return`<h3>Pro daňové přiznání ${statYear}</h3>
+  <div class="cards">
+  <div class="card"><div class="m">Příjmy z pronájmu do přiznání (čisté nájemné)</div><div class="v">${fmt(Tb)}</div></div>
+  <div class="card"><div class="m">Daň k zaplacení za ${statYear} (odhad, ${rateTxt()} %)</div><div class="v">${fmt(tax)}</div></div>
+  <div class="card"><div class="m">Z toho zálohy a služby (nezdaňují se)</div><div class="v">${fmt(G-Tb)}</div></div>
+  <div class="card"><div class="m">Po zaplacení daně ti zůstane</div><div class="v">${fmt(Tb-tax)}</div></div></div>
+  <table><tr><th></th><th class="n">Přišlo</th><th class="n">Čisté</th><th class="n">Daň</th></tr>${ks.map(k=>`<tr><td>${esc(unitName(k))}</td><td class="n">${fmt(by[k].g)}</td><td class="n">${fmt(by[k].t)}</td><td class="n">${fmt(by[k].t*rate)}</td></tr>`).join('')}<tr><td><b>Celkem</b></td><td class="n"><b>${fmt(G)}</b></td><td class="n"><b>${fmt(Tb)}</b></td><td class="n"><b>${fmt(tax)}</b></td></tr></table>
+  <p class="m">Jen oficiální nemovitosti, podle data přijetí platby. Čisté nájemné je část nájmu bez záloh na služby (u nemovitostí, kde není vyplněné, se bere celý nájem). Při paušálu 30 % a sazbě 15 % vychází daň 10,5 % z těchto příjmů. Je to orientační odhad, do přiznání ho před podáním ještě ověř.</p>`;
+}
+function statsTab(){
+  const rate=(+S.settings.taxRate||0)/100;
+  const ps=S.payments.filter(p=>p.date),ex=S.expenses.filter(e=>e.date);
+  const tbM=Array(12).fill(0),inc=Array(12).fill(0),off=Array(12).fill(0),exp=Array(12).fill(0),reg=Array(12).fill(0),Y={};
+  const MY={transfer:0,cash:0,'':0},MA={transfer:0,cash:0,'':0};
+  const Yr=y=>Y[y]||(Y[y]={inc:0,off:0,tb:0,exp:0,reg:0});
+  let allOff=0,allTb=0;
+  ps.forEach(p=>{
+    const a=+p.amount||0,y=p.date.slice(0,4),o=isOff(p),k=p.method==='cash'?'cash':p.method==='transfer'?'transfer':'';
+    const tb=taxBase(p);Yr(y).inc+=a;MA[k]+=a;Yr(y).tb+=tb;allTb+=tb;if(o){Yr(y).off+=a;allOff+=a}
+    if(+y===statYear){const i=+p.date.slice(5,7)-1;inc[i]+=a;if(o)off[i]+=a;tbM[i]+=tb;MY[k]+=a}
+  });
+  ex.forEach(e=>{const a=+e.amount||0,y=e.date.slice(0,4);Yr(y).exp+=a;if(+y===statYear)exp[+e.date.slice(5,7)-1]+=a});
+  Object.keys(Y).forEach(y=>{for(let m=1;m<=12;m++)Y[y].reg+=regIn(y+'-'+pad(m))});
+  for(let m=1;m<=12;m++){reg[m-1]=regIn(statYear+'-'+pad(m))}
+  if(!Y[statYear])Yr(statYear);
+  const sI=a=>a.reduce((x,y)=>x+y,0);
+  const yI=sI(inc),yO=sI(off),yX=sI(exp)+sI(reg),yT=sI(tbM)*rate,yP=yI-yX-yT,yN=yI-yT;
+  const all=sum(ps,'amount'),allX=sum(ex,'amount')+regAll(),allT=allTb*rate;
+  const gF=S.settings.gapFrom||'2024-08',gT=S.settings.gapTo||'2026-12',monCls=i=>{const ym=statYear+'-'+pad(i+1);return ym>=gF&&ym<gT?'gap':''};
+  const mx=Math.max(...inc,1),first=ps.map(p=>p.date).sort()[0];
+  const nm=statYear===+TODAY.slice(0,4)?+TODAY.slice(5,7):12;
+  const ks=v=>v>=1000?Math.round(v/1000)+'k':(v?String(Math.round(v)):'');
+  const dash0=v=>v?fmt(v):'–';
+  return`<h2>Statistiky</h2>
+  <h3>Od začátku</h3>
+  <div class="cards">
+  <div class="card"><div class="m">Vybráno${first?' (od '+cd(first)+')':''}</div><div class="v">${fmt(all)}</div></div>
+  <div class="card"><div class="m">Odhad daně (${rateTxt()} % z čistého nájemného)</div><div class="v">${fmt(allT)}</div></div>
+  <div class="card"><div class="m">Výdaje a náklady</div><div class="v">${fmt(allX)}</div></div>
+  <div class="card"><div class="m">Zisk po zdanění</div><div class="v">${zis(all-allX-allT)}</div></div></div>
+  <div class="yr"><button class="sm" data-a="year" data-id="-1">‹</button><b>Rok ${statYear}</b><button class="sm" data-a="year" data-id="1">›</button></div>
+  <div class="cards">
+  <div class="card"><div class="m">Příjmy ${statYear}</div><div class="v">${fmt(yI)}</div></div>
+  <div class="card"><div class="m">Odhad daně ${statYear}</div><div class="v">${fmt(yT)}</div></div>
+  <div class="card"><div class="m">Výdaje a náklady ${statYear}</div><div class="v">${fmt(yX)}</div></div>
+  <div class="card"><div class="m">Zisk po zdanění ${statYear}</div><div class="v">${zis(yP)}</div></div></div>
+  <div class="cards">
+  <div class="card"><div class="m">Z toho oficiální příjmy</div><div class="v">${fmt(yO)}</div></div>
+  <div class="card"><div class="m">Z toho neoficiální příjmy</div><div class="v">${fmt(yI-yO)}</div></div>
+  <div class="card"><div class="m">Průměr příjmů za měsíc (hrubý)</div><div class="v">${fmt(yI/nm)}</div></div>
+  <div class="card"><div class="m">Průměr příjmů za měsíc po zdanění</div><div class="v">${fmt(yN/nm)}</div></div></div>
+  <div class="m" style="margin-bottom:6px">Sazba daně: <b>${rateTxt()} %</b> z čistého nájemného u oficiálních nemovitostí (z každých 10 000 Kč ti zbyde ${fmt(10000*(1-rate))}). <button class="sm" data-a="taxRate">Změnit sazbu</button></div>
+  <div class="chart">${inc.map((v,i)=>`<div class="col"><span class="val">${ks(v)}</span><div class="bar2 ${monCls(i)}" style="height:${Math.round(v/mx*130)}px"></div><span class="lab">${i+1}</span></div>`).join('')}</div>
+  <div class="m" style="text-align:center">Vybrané nájemné po měsících (1–12), v tisících Kč</div>
+  <div class="m" style="text-align:center;margin-top:4px"><span class="lg" style="background:#1976d2;margin-left:0"></span>zapsané platby<span class="lg" style="background:#111"></span>období bez zadaných plateb (${esc(perLbl(gF))} až ${esc(perLbl(addMonth(gT,-1)))}) <button class="sm" data-a="gapForm">Změnit</button></div>
+  ${taxBlock(ps,rate)}
+  <h3>Po měsících ${statYear}</h3>
+  <table><tr><th></th><th class="n">Příjem</th><th class="n">Výdaje</th><th class="n">Daň</th><th class="n">Zisk</th></tr>${inc.map((v,i)=>{const e=exp[i]+reg[i],t=tbM[i]*rate;return`<tr><td>${['Led','Úno','Bře','Dub','Kvě','Čvn','Čvc','Srp','Zář','Říj','Lis','Pro'][i]}</td><td class="n">${dash0(v)}</td><td class="n">${dash0(e)}</td><td class="n">${dash0(t)}</td><td class="n">${v||e?zis(v-e-t):'–'}</td></tr>`}).join('')}<tr><td><b>Celkem</b></td><td class="n"><b>${fmt(yI)}</b></td><td class="n"><b>${fmt(yX)}</b></td><td class="n"><b>${fmt(yT)}</b></td><td class="n"><b>${zis(yP)}</b></td></tr></table>
+  <h3>Po letech</h3><table><tr><th></th><th class="n">Příjem</th><th class="n">Výdaje</th><th class="n">Daň</th><th class="n">Zisk</th></tr>${Object.keys(Y).sort().reverse().map(y=>{const e=Y[y].exp+Y[y].reg,t=Y[y].tb*rate;return`<tr><td>${esc(y)}</td><td class="n">${fmt(Y[y].inc)}</td><td class="n">${dash0(e)}</td><td class="n">${dash0(t)}</td><td class="n">${zis(Y[y].inc-e-t)}</td></tr>`}).join('')}</table>
+  <h3>Hotově a převodem</h3><table><tr><th></th><th class="n">Rok ${statYear}</th><th class="n">Od začátku</th></tr>
+  <tr><td>Převodem</td><td class="n">${dash0(MY.transfer)}</td><td class="n">${dash0(MA.transfer)}</td></tr><tr><td>Hotově</td><td class="n">${dash0(MY.cash)}</td><td class="n">${dash0(MA.cash)}</td></tr>
+  ${MY['']||MA['']?`<tr><td>Neuvedeno</td><td class="n">${dash0(MY[''])}</td><td class="n">${dash0(MA[''])}</td></tr>`:''}</table>
+  <p class="m">Výdaje a náklady = jednorázové výdaje + pravidelné měsíční náklady. Pravidelné náklady typu „Daň“ se sem nepočítají, protože daň se odhaduje ze sazby (jinak by byla započítaná dvakrát). Starší roky ukazují jen příjmy a zaznamenané výdaje.</p>`;
+}
+function breakdown(kind){
+  let title,list,total;
+  if(kind==='paid'){
+    const ps=S.payments.filter(p=>(p.date||'').startsWith(CUR)).sort((a,b)=>b.date.localeCompare(a.date));
+    total=sum(ps,'amount');title='Zaplaceno tento měsíc';
+    list=ps.map(p=>`<div class="row" ${tenant(p.tenantId)?`data-a="det" data-id="${p.tenantId}"`:''}><div class="g"><b>${esc(tenantName(p.tenantId))}</b><span class="m">${cd(p.date)} · ${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.note?' · '+esc(p.note):''}</span></div><b>${fmt(p.amount)}</b></div>`);
+  }else{
+    const over=kind==='over',rows=[];
+    S.leases.forEach(l=>calcLease(l).ch.forEach(x=>{if(x.left>0&&(over?x.due<TODAY:x.due>=TODAY))rows.push({l,x})}));
+    rows.sort((a,b)=>a.x.due.localeCompare(b.x.due));
+    total=sum(rows.map(r=>r.x),'left');title=over?'Po splatnosti':'Čeká na zaplacení';
+    list=rows.map(({l,x})=>`<div class="row" data-a="det" data-id="${l.tenantId}"><div class="g"><b>${esc(tenantName(l.tenantId))}</b><span class="m">${esc(unitName(l.unitId))} · ${perLabel(x)} · splatnost ${cd(x.due)}${x.left<x.amt?' · zbývá z '+fmt(x.amt):''}</span></div><div class="r">${over?`<span class="b red">${days(x.due)} dní</span>`:''}<b>${fmt(x.left)}</b></div></div>`);
+  }
+  M.innerHTML=`<div class="sheet"><h2>${title}</h2><div class="card" style="margin-bottom:12px"><div class="m">Celkem</div><div class="v">${fmt(total)}</div></div>${list.length?list.join(''):'<div class="empty">Nic tu není.</div>'}<div class="btns"><button data-a="close">Zavřít</button></div></div>`;
+  M.hidden=false;
+}
+
+/* ---------- Záloha a import ---------- */
+const cnt=d=>`${d.units.length} nemovitostí, ${d.tenants.length} nájemníků, ${d.leases.length} nájmů, ${d.payments.length} plateb, ${d.costs.length} pravidelných nákladů, ${d.expenses.length} výdajů, ${(d.bank||[]).length} plateb z bankovních výpisů`;
+function dataModal(){
+  IM=null;
+  M.innerHTML=`<div class="sheet"><h2>Záloha a import</h2>
+  <div class="m">Teď v aplikaci: ${cnt(S)}</div>
+  <h3>Google Disk (automatická záloha a synchronizace)</h3>
+  <div class="m" id="dst">${DV.on?esc(dMsg||'Připojeno'):'Nepřipojeno. Data jsou jen v tomto zařízení.'}</div>
+  <div class="btns"><button class="pri" data-a="dConn">${DV.on?'Synchronizovat teď':'Připojit Google Disk'}</button>${DV.on?'<button data-a="dOff">Odpojit</button>':''}</div>
+  <details style="margin-top:8px"><summary class="m">Pokročilé: Client ID</summary><label>Google Client ID<input id="dcid" value="${esc(dcid())}"></label></details>
+  <h3>Záloha</h3><div class="m">Uloží všechna data do souboru, který si můžete schovat třeba na Google Disk nebo OneDrive.</div>
+  <div class="btns"><button class="pri" data-a="exp2">Stáhnout zálohu (.json)</button><button data-a="cp">Zkopírovat zálohu</button></div>
+  <div class="btns"><button data-a="dRestore">Obnovit ze zálohy (Google Disk)</button></div>
+  <h3>Bankovní výpisy (CSV z Komerční banky)</h3>
+  <div class="m">Výpisy se ukládají do historie a přenášejí se s daty na tvůj Google Disk. Můžeš vybrat víc souborů najednou, třeba celý rok. Stejné platby se nikdy neuloží dvakrát.</div>
+  <label>Nahrát výpisy (.csv)<input type="file" id="bkm" multiple accept=".csv,.txt,text/csv"></label>
+  <div class="btns"><button class="pri" data-a="bkCheck">Zkontrolovat platby</button></div>
+  <div id="bkmr" class="m"></div><div id="bks">${bankSummary()}</div>
+  <h3>Import</h3><div id="seed"></div>
+  <label>Nebo vyberte soubor se zálohou (.json)<input type="file" id="fi" accept=".json,application/json"></label>
+  <div id="im" class="m"></div>
+  <div class="btns"><button data-a="close">Zavřít</button></div></div>`;
+  M.hidden=false;
+  $('#bkm').onchange=async e=>{
+    const fs=[...e.target.files];if(!fs.length)return;let out='';
+    for(const f of fs){try{const r=bankStore(parseBank(decBytes(new Uint8Array(await f.arrayBuffer()))),f.name);out+=`<div>✔ ${esc(f.name)}: nových ${r.add}${r.dup?`, už uloženo ${r.dup}`:''}</div>`}catch(err){out+=`<div style="color:#b3261e">✖ ${esc(f.name)}: ${esc(err.message)}</div>`}}
+    $('#bkmr').innerHTML=out;$('#bks').innerHTML=bankSummary();e.target.value='';
+  };
+  $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{askImport(JSON.parse(await f.text()))}catch(err){$('#im').textContent='Soubor se nepodařilo přečíst: '+err.message}};
+  fetch('import.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!Array.isArray(j.tenants))return;SEED=j;
+    const el=$('#seed');if(el)el.innerHTML=`<div class="card" style="margin-bottom:10px"><div class="m">Připravená data (${esc(j.source||'import')})</div><div style="margin:4px 0 8px">${cnt(norm(j))}</div><button class="pri" data-a="seed">Načíst tato data</button></div>`;
+  }).catch(()=>{});
+}
+function askImport(d){
+  if(!d||typeof d!=='object'||!KEYS.some(k=>Array.isArray(d[k])))throw new Error('není to záloha této aplikace');
+  IM=norm(d);
+  $('#im').innerHTML=`<div class="card" style="margin-top:10px"><b>Nalezeno:</b><div style="margin:4px 0 8px">${cnt(IM)}</div><div class="m" style="margin-bottom:8px">Nahradit všechna stávající data, nebo přidat k nim?</div><div class="btns" style="margin-top:0"><button class="pri" data-a="imRep">Nahradit vše</button><button data-a="imAdd">Přidat ke stávajícím</button></div></div>`;
+}
+function doImport(replace){
+  if(!IM)return;
+  if(replace)S=IM;else{KEYS.forEach(k=>{S[k]=S[k].concat(IM[k])});const seen=new Set();S.bank=S.bank.filter(r=>!seen.has(r.id)&&seen.add(r.id))}
+  IM=null;M.hidden=true;tab='dash';save();note('Importováno, ukládám…');
+}
+const backup=()=>JSON.stringify({app:'sprava-nemovitosti',version:3,exported:new Date().toISOString(),...S},null,1);
+
+/* ---------- Google Disk (skrytá složka aplikace, přihlášení Google) ---------- */
+const GCLIENT='446627136660-bct81rc9rng77h7ud84qu5dc5r772418.apps.googleusercontent.com',DK='nem_drive',DFILE='nemovitosti.json';
+let DV=(()=>{try{return JSON.parse(localStorage.getItem('nem_drive'))||{}}catch(_){return{}}})();
+let dGest=false,dArm=false,dTok=null,dTokExp=0,dTc=null,dTcCid='',dOk=null,dNo=null,dBusy=false,dTimer=0,dMsg='',DP=null;
+const dsave=()=>{try{localStorage.setItem(DK,JSON.stringify(DV))}catch(_){}};
+const dcid=()=>(DV.cid||GCLIENT).trim();
+function dNote(m){dMsg=m;const e=$('#dst');if(e)e.textContent=m;note(m)}
+const dLoad=()=>window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=()=>no(new Error('Nepodařilo se načíst přihlášení Google (jste online?)'));document.head.appendChild(e)});
+function dToken(prompt){
+  if(dTok&&Date.now()<dTokExp-60000)return Promise.resolve(dTok);
+  return dLoad().then(()=>new Promise((ok,no)=>{
+    const to=setTimeout(()=>no(new Error('Přihlášení k Disku neproběhlo')),prompt==='none'?15000:120000);
+    dOk=t=>{clearTimeout(to);ok(t)};dNo=e=>{clearTimeout(to);no(e)};
+    if(!dTc||dTcCid!==dcid()){
+      dTcCid=dcid();
+      dTc=google.accounts.oauth2.initTokenClient({client_id:dTcCid,scope:'https://www.googleapis.com/auth/drive.appdata',
+        callback:r=>{if(r.error)return dNo(new Error(r.error_description||r.error));dTok=r.access_token;dTokExp=Date.now()+(+r.expires_in||3600)*1000;dOk(dTok)},
+        error_callback:e=>dNo(new Error('Přihlášení k Disku se nezdařilo ('+((e&&e.type)||'chyba')+')'))});
+    }
+    dTc.requestAccessToken({prompt});
+  }));
+}
+async function dFetch(url,opt){
+  opt=opt||{};
+  if(!(dTok&&Date.now()<dTokExp-30000))await dToken(dGest?'':'none');
+  opt.headers=Object.assign({Authorization:'Bearer '+dTok},opt.headers||{});
+  const r=await fetch(url,opt);
+  if(r.status===401){dTok=null;throw new Error('Přihlášení k Disku vypršelo, klepněte na Synchronizovat')}
+  if(!r.ok)throw new Error('Disk: chyba '+r.status);
+  return r;
+}
+const dMeta='https://www.googleapis.com/drive/v3/files',dUpl='https://www.googleapis.com/upload/drive/v3/files';
+async function dFind(name){const r=await dFetch(dMeta+'?spaces=appDataFolder&pageSize=100&fields='+encodeURIComponent('files(id,name,modifiedTime)')+'&q='+encodeURIComponent("name='"+name+"'"));return((await r.json()).files||[])[0]||null}
+async function dCreate(name,body){
+  const bd='nem'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+  const r=await dFetch(dUpl+'?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});return r.json();
+}
+async function dUp(f){
+  const body=backup();let r;
+  if(f){try{await dSnap(f)}catch(_){}}
+  if(f)r=await(await dFetch(dUpl+'/'+f.id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body})).json();
+  else r=await dCreate(DFILE,body);
+  DV.mod=r.modifiedTime;DV.dirty=false;dsave();
+  return r;
+}
+const BKMAX=20;
+const bkParse=n=>{const m=/^zaloha-(\d{4})-(\d\d)-(\d\d)(?:-(\d{2})(\d{2}))?(?:-([\w-]+))?\.json$/.exec(n||'');return m?{t:m[1]+'-'+m[2]+'-'+m[3]+'T'+(m[4]||'00')+':'+(m[5]||'00'),tag:m[6]||''}:null};
+const bkName=(d,tag)=>'zaloha-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+(tag?'-'+tag:'')+'.json';
+async function dList(){
+  const r=await dFetch(dMeta+'?spaces=appDataFolder&pageSize=100&fields='+encodeURIComponent('files(id,name)')+'&q='+encodeURIComponent("name contains 'zaloha-'"));
+  return((await r.json()).files||[]).map(f=>({...f,p:bkParse(f.name)})).filter(f=>f.p).sort((a,b)=>b.p.t.localeCompare(a.p.t)||b.name.localeCompare(a.name));
+}
+async function dPrune(){const l=await dList();for(const x of l.slice(BKMAX))await dFetch(dMeta+'/'+x.id,{method:'DELETE'}).catch(()=>{})}
+/* záloha předchozího stavu z Disku (max. jednou za 3 hodiny), uchová se posledních 20 */
+async function dSnap(f){
+  if(!f||(DV.bkAt&&Date.now()-DV.bkAt<3*36e5))return;
+  const body=await(await dFetch(dMeta+'/'+f.id+'?alt=media')).text();
+  await dCreate(bkName(new Date(f.modifiedTime||Date.now())),body);DV.bkAt=Date.now();dsave();await dPrune();
+}
+let RS=null;
+const cnt2=d=>{const n=norm(d);return `${n.units.length} nemovitostí · ${n.tenants.length} nájemníků · ${n.payments.length} plateb`+(n.bank.length?` · ${n.bank.length} z výpisů`:'')};
+const bkLabel=p=>{const [d,t]=p.t.split('T');return cd(d)+(t&&t!=='00:00'?' '+t:'')+(p.tag==='pred-obnovenim'?' · před obnovením':'')};
+async function dRestoreList(){
+  RS=null;
+  const hd='<div class="sheet"><h2>Obnovit ze zálohy</h2>';
+  if(!DV.on){M.innerHTML=hd+'<div class="m">Zálohy jsou na Google Disku. Nejdřív se připoj k Disku (Záloha a import → Připojit Google Disk).</div><div class="btns"><button data-a="data">Zpět</button></div></div>';M.hidden=false;return}
+  M.innerHTML=hd+'<div class="m">Načítám zálohy z Google Disku…</div></div>';M.hidden=false;
+  try{
+    const fs=(await dList()).slice(0,BKMAX);
+    const ds=await Promise.all(fs.map(f=>dFetch(dMeta+'/'+f.id+'?alt=media').then(r=>r.json()).catch(()=>null)));
+    RS={items:fs.map((f,i)=>({f,d:ds[i]})).filter(x=>x.d&&typeof x.d==='object')};
+    dRestoreRender();
+  }catch(e){M.innerHTML=hd+'<div class="m" style="color:#b3261e">'+esc((e&&e.message)||e)+'</div><div class="btns"><button data-a="data">Zpět</button></div></div>'}
+}
+function dRestoreRender(){
+  const it=RS.items;
+  M.innerHTML=`<div class="sheet"><h2>Obnovit ze zálohy</h2><div class="m">Posledních ${BKMAX} záloh z Google Disku, nejnovější nahoře. Před obnovením se aktuální stav sám uloží jako záloha navíc, takže se dá vrátit zpět.</div>
+  ${it.length?it.map((x,i)=>`<div class="row" data-a="dRestPick" data-id="${i}"><div class="g"><b>${esc(bkLabel(x.f.p))}</b><span class="m">${esc(cnt2(x.d))}</span></div><span class="m">Vybrat</span></div>`).join(''):'<div class="m" style="margin-top:8px">Zatím žádné zálohy. Vytvoří se samy při úpravách dat po připojení Disku.</div>'}
+  <div class="btns"><button data-a="data">Zpět</button><button data-a="close">Zavřít</button></div></div>`;
+}
+function dRestPick(i){
+  const x=RS.items[+i];if(!x)return;RS.sel=+i;
+  M.innerHTML=`<div class="sheet"><h2>Vrátit data na dřívější stav?</h2>
+  <div class="card" style="margin:10px 0"><div class="m">Záloha ze dne</div><b>${esc(bkLabel(x.f.p))}</b><div>${esc(cnt2(x.d))}</div></div>
+  <div class="card" style="margin-bottom:10px"><div class="m">Teď v aplikaci</div><div>${esc(cnt2(S))}</div></div>
+  <div class="m">Aktuální stav se nejdřív uloží jako záloha „před obnovením“, pak se data nahradí vybranou zálohou a nahrají se na Disk.</div>
+  <div class="btns"><button class="pri" data-a="dRestGo">Obnovit tento stav</button><button data-a="dRestBack">Zpět na seznam</button></div></div>`;
+}
+async function dRestGo(){
+  const x=RS&&RS.items[RS.sel];if(!x||dBusy)return;dBusy=true;
+  M.innerHTML='<div class="sheet"><h2>Obnovuji…</h2><div class="m">Ukládám aktuální stav jako zálohu a vracím data.</div></div>';
+  try{
+    await dCreate(bkName(new Date(),'pred-obnovenim'),backup());DV.bkAt=Date.now();dsave();
+    S=norm(x.d);canSave=true;DV.dirty=true;dsave();persist();render();
+    dPrune().catch(()=>{});
+    M.hidden=true;dNote('Obnoveno ze zálohy '+bkLabel(x.f.p));
+  }catch(e){M.innerHTML='<div class="sheet"><h2>Obnovení se nezdařilo</h2><div class="m" style="color:#b3261e">'+esc((e&&e.message)||e)+'</div><div class="m">Data zůstala beze změny.</div><div class="btns"><button data-a="dRestBack">Zpět</button></div></div>'}
+  finally{dBusy=false}
+}
+const hasData=x=>x.units.length||x.tenants.length||x.payments.length;
+function dApply(remote,mod){
+  S=norm(remote);canSave=true;DV.mod=mod;DV.dirty=false;dsave();persist(true);render();
+}
+async function dSync(){
+  if(dBusy)return;dBusy=true;
+  try{
+    dNote('Disk: synchronizuji…');
+    const f=await dFind(DFILE);
+    if(!f){if(hasData(S)){await dUp(null);dNote('Disk: data nahrána · '+new Date().toLocaleTimeString('cs-CZ'))}else dNote('Disk: zatím prázdný');return}
+    if(f.modifiedTime===DV.mod){
+      if(DV.dirty){await dUp(f);dNote('Disk: uloženo · '+new Date().toLocaleTimeString('cs-CZ'))}else dNote('Disk: aktuální · '+new Date().toLocaleTimeString('cs-CZ'));
+      return;
+    }
+    const remote=await(await dFetch(dMeta+'/'+f.id+'?alt=media')).json();
+    if(!DV.dirty&&(DV.mod||!hasData(S))){dApply(remote,f.modifiedTime);dNote('Disk: načteno novější · '+new Date().toLocaleTimeString('cs-CZ'));return}
+    DP={f,remote};dConflict();dNote('Disk: je potřeba vybrat verzi dat');
+  }catch(e){dNote('Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''));
+    if(!dGest&&!dArm&&/neproběhlo|nezdařilo|vypršelo/.test(String(e&&e.message||e))){
+      dArm=true;dNote('Disk: klepni kamkoli na obrazovku, přihlásí se to k Disku');
+      document.addEventListener('click',()=>{dArm=false;dGest=true;dSync().finally(()=>{dGest=false})},{once:true,capture:true})}}
+  finally{dBusy=false}
+}
+function dConflict(){
+  const r=norm(DP.remote);
+  M.innerHTML=`<div class="sheet"><h2>Která data použít?</h2><div class="m">Data na Google Disku se liší od dat v tomto zařízení. Vyberte, která se mají zachovat. Druhá verze se přepíše.</div>
+  <div class="card" style="margin:10px 0"><div class="m">Na Google Disku</div><div>${cnt(r)}</div></div>
+  <div class="card" style="margin-bottom:10px"><div class="m">V tomto zařízení</div><div>${cnt(S)}</div></div>
+  <div class="btns"><button class="pri" data-a="dRemote">Použít data z Disku</button><button data-a="dLocal">Nahrát moje na Disk</button><button data-a="dCancel">Zatím nic</button></div></div>`;
+  M.hidden=false;
+}
+async function dUseRemote(){const p=DP;DP=null;if(!p)return;dApply(p.remote,p.f.modifiedTime);M.hidden=true;dNote('Disk: načteno z Disku')}
+async function dUseLocal(){const p=DP;DP=null;if(!p)return;M.hidden=true;dBusy=true;try{await dUp(p.f);dNote('Disk: moje data nahrána')}catch(e){dNote('Disk: '+(e&&e.message||e))}finally{dBusy=false}}
+function dSchedule(){clearTimeout(dTimer);dTimer=setTimeout(()=>dSync(),2500)}
+function syncNow(){
+  if(dBusy){dNote('Disk: synchronizace už běží');return}
+  const first=!DV.on;
+  dNote('Disk: přihlašuji…');
+  dToken('').then(()=>{if(first){DV.on=true;dsave()}return dSync()}).catch(e=>dNote('Disk: '+(e&&e.message||e)+' – zkus klepnout znovu'));
+}
+if(DV&&DV.on)dLoad().catch(()=>{});
+async function dConnect(){
+  const v=($('#dcid')||{}).value;if(v&&v.trim()&&v.trim()!==GCLIENT)DV.cid=v.trim();else delete DV.cid;
+  try{dNote('Disk: přihlašuji…');await dToken('');DV.on=true;dsave();await dSync()}catch(e){dNote('Disk: '+(e&&e.message||e))}
+}
+function dDisconnect(){DV={};dsave();dTok=null;dNote('Disk odpojen (data v zařízení zůstala)');dataModal()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DV.on&&loaded&&!DV.dirty)dSync()});
+async function doExport(){
+  const out=$('#im');
+  const fn='sprava-nemovitosti-zaloha-'+TODAY+'.json';
+  try{let dl=null;try{dl=await claude.use('downloads')}catch(_){}
+    if(dl)await dl.save({filename:fn,data:backup()});
+    else{const u=URL.createObjectURL(new Blob([backup()],{type:'application/json'})),el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+    out.textContent='Záloha je uložená.'}
+  catch(e){out.textContent='Stažení se nepodařilo (použijte raději „Zkopírovat zálohu“).'}
+}
+async function doCopy(){
+  const out=$('#im');
+  try{await navigator.clipboard.writeText(backup());out.textContent='Záloha je zkopírovaná do schránky, vložte ji do poznámky nebo souboru.'}
+  catch(e){out.textContent='Kopírování nešlo.'}
+}
+
+/* ---------- Import výpisu z banky (Komerční banka, CSV) ---------- */
+let BK=null;
+const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const decBytes=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1250').decode(b)}};
+function parseBank(txt){
+  const lines=txt.replace(/^﻿/,'').split(/\r?\n/),hi=lines.findIndex(l=>nz(l).startsWith('datum zauctovani;'));
+  if(hi<0)throw new Error('Nepoznávám formát výpisu. Čekám CSV z Komerční banky (Výpis v CSV formátu).');
+  const hd=lines[hi].split(';').map(nz),ix=n=>hd.indexOf(n),g=(c,n)=>ix(n)<0?'':(c[ix(n)]||'').trim();
+  const iso=d=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(d||'');return m?m[3]+'-'+pad(m[2])+'-'+pad(m[1]):''};
+  const rows=[];
+  for(const l of lines.slice(hi+1)){
+    const c=l.split(';');if(c.length<6)continue;
+    const amount=parseFloat(g(c,'castka').replace(/\s/g,'').replace(',','.'));
+    if(!(amount>0))continue;
+    const date=iso(g(c,'datum zauctovani'))||iso(g(c,'datum provedeni'));if(!date)continue;
+    const msg=[g(c,'popis pro me'),g(c,'zprava pro prijemce')].filter(Boolean).join(' · ');
+    rows.push({id:g(c,'identifikace transakce'),date,amount,acct:g(c,'protistrana'),name:g(c,'nazev protiuctu'),vs:(g(c,'vs')||'').replace(/^0+$/,''),type:g(c,'typ transakce'),msg});
+  }
+  return rows;
+}
+const bkKey=r=>r.acct||nz(r.name);
+function leaseFor(unitId,date){
+  const ls=S.leases.filter(l=>l.unitId===unitId&&tenant(l.tenantId));
+  return ls.find(l=>(!l.start||l.start<=date)&&(!l.end||l.end>=date))||ls.find(lActive)||ls.sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0];
+}
+function bankGuess(r){
+  const hay=nz(r.name+' '+r.msg);let best='',bs=0,tie=false;
+  S.units.forEach(u=>{
+    const l=activeLeaseOfUnit(u);if(!l)return;let sc=0;const t=tenant(l.tenantId);
+    if(t){const tk=nz(t.name).split(/\s+/).filter(k=>k.length>=3);if(tk.length&&tk.every(k=>hay.includes(k)))sc+=3;else if(tk.some(k=>hay.includes(k)))sc+=1.5}
+    const un=nz(u.name).split(/[\s,.\-\/]+/).filter(k=>(/^\d+$/.test(k)&&k.length>=2)||(k.length>=4&&!['garaz','nemovitost'].includes(k)));
+    if(un.some(k=>hay.includes(k)))sc+=2;
+    if(+u.rent&&+u.rent===r.amount)sc+=1;
+    if(sc>bs){bs=sc;best=u.id;tie=false}else if(sc===bs&&sc>0)tie=true;
+  });
+  return bs>=2&&!tie?best:'';
+}
+const vsN=x=>String(x||'').replace(/\s/g,'').replace(/^0+/,''),acN=x=>String(x||'').replace(/\s/g,'').replace(/^0+/,'');
+const vsList=u=>String(u.bankVs||'').split(/[,;\s]+/).map(vsN).filter(Boolean);
+const accList=u=>String(u.bankAcct||'').split(/[,;\n]/).map(acN).filter(Boolean);
+function pairMatch(r){
+  const v=vsN(r.vs),a=acN(r.acct);
+  const byV=v?S.units.filter(u=>vsList(u).includes(v)):[],byA=a?S.units.filter(u=>accList(u).includes(a)):[];
+  const pickRent=l=>{const x=l.filter(u=>+u.rent&&+u.rent===r.amount);return x.length===1?x[0]:null};
+  let u=null,why='';
+  if(byV.length===1){u=byV[0];if(byA.length&&!byA.some(x=>x.id===u.id))why='Variabilní symbol sedí, účet patří jiné nemovitosti – přednost má symbol'}
+  else if(byV.length>1){const both=byV.filter(x=>byA.some(y=>y.id===x.id));u=both.length===1?both[0]:pickRent(byV)}
+  else if(byA.length===1)u=byA[0];
+  else if(byA.length>1)u=pickRent(byA);
+  return u?{u,why}:(byV.length>1||byA.length>1?{u:null,why:'Symbol nebo účet patří víc nemovitostem – vyber'}:null);
+}
+function bankMatch(r){
+  const pm=pairMatch(r);
+  if(pm&&pm.u){const u=pm.u,ok=+u.rent>0&&+u.rent===r.amount;
+    return ok?{unitId:u.id,state:'auto',on:true,paired:true,why:pm.why}:{unitId:u.id,state:'check',paired:true,why:pm.why||('Spárováno, ale částka se liší od nájmu '+fmt(u.rent||0))}}
+  if(pm)return{unitId:'',state:'check',why:pm.why,pair:true};
+  const cand=(S.settings.payers||[]).filter(x=>x.key===bkKey(r)&&unit(x.unitId));
+  if(cand.length){
+    const al=cand.find(x=>x.always);if(al)return{unitId:al.unitId,state:'auto',on:true};
+    const ex=cand.filter(x=>+x.amount===r.amount);let pick=null;
+    if(ex.length===1)pick=ex[0];else if(ex.length>1){const m=ex.filter(x=>nz(x.msg)===nz(r.msg));if(m.length===1)pick=m[0]}
+    if(pick)return{unitId:pick.unitId,state:'auto',on:true};
+    const us=[...new Set(cand.map(x=>x.unitId))];
+    if(us.length===1){const u=unit(us[0]);
+      if(+u.rent&&+u.rent===r.amount)return{unitId:us[0],state:'auto',on:true};
+      return{unitId:us[0],state:'check',why:'Známý plátce, ale jiná částka než obvykle'}}
+    return{unitId:'',state:'check',why:'Známý plátce, platí za více nemovitostí – vyber'};
+  }
+  const gs=bankGuess(r);
+  if(gs)return{unitId:gs,state:'check',why:'Nový plátce – návrh podle jména, zprávy nebo částky'};
+  return{unitId:'',state:'none',why:r.type&&/vklad/i.test(nz(r.type))?'Vklad hotovosti – asi tvůj, nechávám být':'Neznámý plátce'};
+}
+
+
+/* ---------- Historie výpisů, párování plateb, měsíce ---------- */
+let PM=null,AP=null;
+const bKey=r=>r.id||[r.date,r.amount,r.acct,r.vs,r.msg].join('|');
+const bankHave=()=>new Set(S.payments.map(p=>p.bankId).concat(S.bank.filter(r=>r.dep||r.skip).map(r=>r.id)).filter(Boolean));
+function bankStore(rows,fname){
+  const have=new Set(S.bank.map(x=>x.id));let add=0,dup=0;
+  rows.forEach(r=>{const id=bKey(r);if(have.has(id)){dup++;return}have.add(id);S.bank.push({id,date:r.date,amount:r.amount,acct:r.acct,name:r.name,vs:r.vs,type:r.type,msg:r.msg,src:fname||'',bank:'Komerční banka'});add++});
+  if(add)save();return{add,dup};
+}
+function bankMonths(){const m={};S.bank.forEach(r=>{const k=(r.date||'').slice(0,7);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[0].localeCompare(a[0]))}
+const bGrpKey=r=>(r.date||'').slice(0,7)+'|'+(r.bank||'Komerční banka');
+function bankGroups(){const m={};S.bank.forEach(r=>{const k=bGrpKey(r);if(!r.date)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[0].localeCompare(a[0]))}
+function bankView(key,q){
+  const gs=bankGroups().map(x=>x[0]),i=gs.indexOf(key);if(i<0){dataModal();return}
+  const [ym,bk]=key.split('|'),qq=nz(q||'');
+  const all=S.bank.filter(r=>bGrpKey(r)===key).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(+b.amount||0)-(+a.amount||0));
+  const rows=qq?all.filter(r=>nz([r.name,r.acct,r.vs,r.msg,r.amount,cd(r.date)].join(' ')).includes(qq)):all;
+  const st=r=>{const p=S.payments.find(x=>x.bankId===r.id);if(p)return{t:'Zapsáno · '+esc(tenantName(p.tenantId)),c:'grn'};if(r.dep)return{t:'Kauce',c:'amb'};if(r.skip)return{t:'Vyřazená',c:''};return{t:'Nezapsáno',c:'amb'}};
+  const cnt={w:all.filter(r=>S.payments.some(x=>x.bankId===r.id)).length,s:all.filter(r=>r.skip).length};
+  M.innerHTML=`<div class="sheet"><h2>${perLbl(ym)} · ${esc(bk)}</h2>
+  <div class="m">${all.length} plateb · celkem ${fmt(sum(all,'amount'))} · zapsáno ${cnt.w}${cnt.s?' · vyřazeno '+cnt.s:''}</div>
+  <div class="btns" style="margin:8px 0"><button class="sm" data-a="bkViewGo" data-id="${i<gs.length-1?esc(gs[i+1]):''}" ${i<gs.length-1?'':'disabled'}>‹ Starší</button><button class="sm" data-a="bkViewGo" data-id="${i>0?esc(gs[i-1]):''}" ${i>0?'':'disabled'}>Novější ›</button></div>
+  <input id="bkvq" placeholder="Hledat jméno, částku, účet…" value="${esc(q||'')}" data-k="${esc(key)}" style="margin-bottom:8px">
+  <div style="max-height:55vh;overflow:auto">${rows.length?rows.map(r=>{const s=st(r);return`<div class="row" style="cursor:default${r.skip?';opacity:.55':''}"><div class="g"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.acct?' · '+esc(r.acct):''}${r.vs?' · VS '+esc(r.vs):''}${r.msg?' · '+esc(r.msg):''}</span><span class="b ${s.c}" style="align-self:flex-start;margin-top:3px">${s.t}</span></div><b>${fmt(r.amount)}</b></div>`}).join(''):'<div class="m">Nic nenalezeno.</div>'}</div>
+  <div class="btns"><button data-a="data">Zpět</button><button data-a="close">Zavřít</button></div></div>`;
+  const inp=$('#bkvq');inp.oninput=()=>{const v=inp.value,p=inp.selectionStart;bankView(key,v);const n=$('#bkvq');n.focus();n.setSelectionRange(p,p)};
+}
+function bankSummary(){
+  const gs=bankGroups();
+  if(!gs.length)return '<div class="m">Zatím nejsou uložené žádné výpisy.</div>';
+  const row=([k,n])=>{const [ym,bk]=k.split('|');return `<div class="row" style="cursor:default"><div class="g"><b>${perLbl(ym)}</b><span class="m">${esc(bk)} · ${n} ${n===1?'platba':n<5?'platby':'plateb'}</span></div><div class="r"><button class="sm" data-a="bkView" data-id="${esc(k)}">Zobrazit</button><button class="sm" data-a="bkEdit" data-id="${esc(k)}">Upravit</button><button class="sm dng" data-a="bkDel" data-id="${esc(k)}">Smazat</button></div></div>`};
+  return `<div class="m">Uloženo: <b>${S.bank.length}</b> příchozích plateb ve ${gs.length} výpisech.</div>${gs.slice(0,3).map(row).join('')}${gs.length>3?`<details class="more"><summary>Zobrazit dalších ${gs.length-3} výpisů</summary>${gs.slice(3).map(row).join('')}</details>`:''}`;
+}
+const perLbl=p=>MON[+p.slice(5)-1]+' '+p.slice(0,4);
+function monthOf(t){
+  const x=nz(t);if(!x)return null;let m=0,y=0;
+  const R=[[/\bcervenec|\bcervenc[ei]/,7],[/\bcerven\b|\bcervn[au]\b/,6],[/\bleden\b|\bledn[au]\b/,1],[/\bunor/,2],[/\bbrezen\b|\bbrezn[au]\b/,3],[/\bduben\b|\bdubn[au]\b/,4],[/\bkvet/,5],[/\bsrpen\b|\bsrpn[au]\b/,8],[/\bzari\b/,9],[/\brijen\b|\brijn[au]\b/,10],[/\blistopad/,11],[/\bprosin/,12]];
+  for(const [re,n] of R)if(re.test(x)){m=n;break}
+  const nm=/(?<![\d.\/])(0?[1-9]|1[0-2])\s*[\/.]\s*(20\d\d)(?!\d)/.exec(x);
+  if(!m&&nm){m=+nm[1];y=+nm[2]}
+  const ym=/(?<!\d)(20\d\d)(?!\d)/.exec(x);if(!y&&ym)y=+ym[1];
+  return m?{m,y}:null;
+}
+function periodChoice(l,mo){
+  const c=calcLease(l),ch=c.ch.filter(x=>!x.open);
+  const cands=ch.filter(x=>+x.per.slice(5)===mo.m&&(!mo.y||+x.per.slice(0,4)===mo.y)),un=cands.filter(x=>x.left>0);
+  if(un.length===1)return{per:un[0].per};
+  const opts=[];let why;
+  if(un.length>1){un.forEach(x=>opts.push({per:x.per,t:perLbl(x.per)+' (nezaplaceno '+fmt(x.left)+')'}));why='Poznámka uvádí jen měsíc, ale nezaplaceno je víc let. Vyber ten správný.'}
+  else{
+    why=cands.length?'Tento měsíc je už zaplacený.':'Pro tento měsíc není u nájmu žádný předpis.';
+    const old=ch.find(x=>x.left>0);if(old)opts.push({per:old.per,t:'Nejstarší dluh: '+perLbl(old.per)+' (chybí '+fmt(old.left)+')'});
+    let per=ch.length?ch[ch.length-1].per:'';if(per){let [y,m]=per.split('-').map(Number);if(++m>12){m=1;y++}opts.push({per:y+'-'+pad(m),t:'Dopředu: '+perLbl(y+'-'+pad(m))})}
+  }
+  return{ask:true,opts,why};
+}
+function clean(p){const q={...p};Object.keys(q).forEach(k=>{if(k[0]==='_')delete q[k]});return q}
+function addPayments(list,done){
+  list=list.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));let i=0;
+  const have=bankHave();
+  let asked=false;
+  const fin=()=>{save();if(done)done(list.slice(0,i));else if(asked)M.hidden=true};
+  const next=()=>{
+    while(i<list.length){
+      const p=list[i],q=clean(p);
+      if(q.bankId&&have.has(q.bankId)){i++;continue}
+      q.id=uid();const l=S.leases.find(x=>x.id===q.leaseId),mo=monthOf(q.note);
+      if(mo&&l){const ch=periodChoice(l,mo);
+        if(ch.per)q.forPer=ch.per;
+        else if(ch.ask){asked=true;askPeriod(q,l,ch,per=>{if(per===null){fin();return}if(per)q.forPer=per;S.payments.push(q);if(q.bankId)have.add(q.bankId);i++;next()});return}}
+      S.payments.push(q);if(q.bankId)have.add(q.bankId);i++;
+    }
+    fin();
+  };
+  next();
+}
+function apDone(per){const cb=AP&&AP.cb;AP=null;if(cb)cb(per)}
+function askPeriod(p,l,ch,cb){
+  AP={cb,opts:ch.opts};
+  const c=calcLease(l),pers=[...new Set(c.ch.filter(x=>!x.open).map(x=>x.per))];
+  let per=pers.length?pers[pers.length-1]:CUR;for(let k=0;k<6;k++){let [y,m]=per.split('-').map(Number);if(++m>12){m=1;y++}per=y+'-'+pad(m);pers.push(per)}
+  M.innerHTML=`<div class="sheet"><h2>Na který měsíc platbu započítat?</h2>
+  <div class="card"><b>${fmt(p.amount)}</b> · ${cd(p.date)}<div class="m">${esc(unitName(p.unitId))} · ${esc(tenantName(p.tenantId))}</div><div class="m">Poznámka: „${esc(p.note||'')}“</div></div>
+  <div class="m" style="margin:8px 0">${esc(ch.why)}</div>
+  <div class="btns" style="flex-direction:column;align-items:stretch">${ch.opts.map((o,i)=>`<button class="pri" data-a="apPick" data-id="${i}">${esc(o.t)}</button>`).join('')}</div>
+  <label>Nebo jiný měsíc<select id="apm">${pers.map(x=>`<option value="${x}">${perLbl(x)}</option>`).join('')}</select></label>
+  <div class="btns"><button data-a="apSel">Použít vybraný měsíc</button><button data-a="apAuto">Nechat automaticky (nejstarší dluh)</button></div>
+  <div class="m" style="margin-top:8px">Zavřením okna se tato a další čekající platby nezapíšou.</div></div>`;
+  M.hidden=false;
+}
+function monthStrip(l){
+  const u=unit(l.unitId);if(!u)return'';
+  const c=calcLease(l),ch=c.ch;
+  const chip=(per,cls,txt,tip)=>`<span class="mc ${cls}" title="${esc(tip)}">${per.slice(5)}/${per.slice(2,4)}${txt?`<small>${txt}</small>`:''}</span>`;
+  const real=ch.filter(x=>!x.open);
+  let h=ch.filter(x=>x.open&&x.left>0).map(x=>`<span class="mc bad" title="Počáteční dluh">počáteční<small>−${Math.round(x.left)}</small></span>`).join('');
+  h+=real.slice(-24).map(x=>{
+    if(x.left===0)return chip(x.per,'ok','',perLbl(x.per)+' · zaplaceno');
+    const part=x.left<x.amt,late=x.due<TODAY;
+    return chip(x.per,late?'bad':'wait',part?'−'+Math.round(x.left):'',perLbl(x.per)+(late?' · po splatnosti, chybí ':' · čeká, chybí ')+fmt(x.left))}).join('');
+  let cr=c.credit,per=real.length?real[real.length-1].per:'',n=0;
+  while(cr>0&&per&&n<12){let [y,m]=per.split('-').map(Number);if(++m>12){m=1;y++}per=y+'-'+pad(m);if(l.end&&per>l.end.slice(0,7))break;const r=rentAt(u,per);if(r<=0)break;const full=cr>=r;h+=chip(per,'pre',full?'':'část.',perLbl(per)+(full?' · předplaceno':' · částečně předplaceno'));cr-=r;n++}
+  return h?`<div style="margin:6px 0"><div class="m">${esc(u.name)}${lActive(l)?'':' (ukončený nájem)'}</div><div>${h}</div></div>`:'';
+}
+function pickLease(t,uid0){const ls=leasesOf(t).filter(l=>l.unitId===uid0).sort((a,b)=>(b.start||'').localeCompare(a.start||''));return ls.find(lActive)||ls[0]}
+function retroFind(uid0,l){
+  const have=bankHave(),lim=l.end?addDays(l.end,62):'9999';
+  return S.bank.filter(r=>!have.has(r.id)&&(!l.start||r.date>=l.start||(r.date>=addDays(l.start,-62)&&!S.leases.some(o=>o.id!==l.id&&o.unitId===l.unitId&&o.start&&o.start<=r.date&&(!o.end||o.end>=r.date))))&&r.date<=lim&&((pairMatch(r)||{}).u||{}).id===uid0).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function pairModal(tid){
+  const t=tenant(tid);if(!t)return;
+  const ls=leasesOf(t),act=ls.filter(lActive),us=[...new Set((act.length?act:ls).map(l=>l.unitId))].filter(unit),ms=bankMonths();
+  PM={tid,uid:us[0]||'',q:'',done:null,msg:'',us,mon:ms[0]?ms[0][0]:'all',step:'list',R:null};
+  pairRender();M.hidden=false;
+  M.onchange=async e=>{const el=e.target;if(!PM)return;
+    if(el.id==='pmf'){let add=0,dup=0,err='';
+      for(const f of [...el.files]){try{const r=bankStore(parseBank(decBytes(new Uint8Array(await f.arrayBuffer()))),f.name);add+=r.add;dup+=r.dup}catch(x){err+=f.name+': '+x.message+' '}}
+      const m2=bankMonths();PM.mon=m2[0]?m2[0][0]:'all';PM.msg='Přidáno '+add+' plateb'+(dup?', '+dup+' už bylo uloženo':'')+(err?'. Chyba: '+err:'');pairRender()}
+    else if(el.id==='pmu'){PM.uid=el.value;PM.done=null;pairRender()}
+    else if(el.id==='pmm'){PM.mon=el.value;pairList()}
+    else if(el.dataset.rk!=null&&PM.R){PM.R.on[+el.dataset.rk]=el.checked;retroCount()}};
+  M.oninput=e=>{if(e.target.id==='pmq'&&PM){PM.q=e.target.value;pairList()}};
+}
+function pairList(){
+  const box=$('#pml');if(!box)return;const q=nz(PM.q||'');
+  const rows=S.bank.map((r,i)=>[r,i]).filter(x=>(PM.mon==='all'||(x[0].date||'').slice(0,7)===PM.mon)&&(!q||nz([x[0].name,x[0].acct,x[0].vs,x[0].msg,x[0].amount,cd(x[0].date)].join(' ')).includes(q))).sort((a,b)=>b[0].date.localeCompare(a[0].date));
+  box.innerHTML=(rows.length?rows.slice(0,300).map(([r,i])=>{const pm=pairMatch(r),pu=pm&&pm.u;
+    return`<div class="row" data-a="pmPick" data-id="${i}"><div class="g"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.acct?' · '+esc(r.acct):''}${r.vs?' · VS '+esc(r.vs):''}${r.msg?' · '+esc(r.msg):''}</span>${pu?`<span class="m" style="color:#8a5a00">Už spárováno: ${esc(pu.name)}</span>`:''}</div><div class="r" style="flex:none;gap:8px;align-items:center">${r.dep?`<button class="sm dng" data-a="pmUndep" data-id="${i}">Zrušit kauci</button>`:`<button class="sm" data-a="pmDep" data-id="${i}">Kauce</button>`}<b>${fmt(r.amount)}</b></div></div>`}).join(''):'<div class="m">Nic nenalezeno.</div>')+(rows.length>300?'<div class="m">Zobrazeno prvních 300, zúži hledání.</div>':'');
+}
+function pairRender(){
+  const t=tenant(PM.tid),u=unit(PM.uid);
+  if(PM.step==='retro'&&PM.R){
+    const by=new Map(S.bank.map(r=>[r.id,r])),rs=PM.R.rows.map(id=>by.get(id)).filter(Boolean),l=S.leases.find(x=>x.id===PM.R.lease);
+    M.innerHTML=`<div class="sheet"><h2>Další platby tohoto plátce</h2>
+    <div class="card" style="margin-bottom:8px"><b>✔ Spárováno</b><div class="m">${PM.done||''}</div></div>
+    <div class="m">V uložených výpisech jsem od začátku nájmu (${cd(l&&l.start)}) našel <b>${rs.length}</b> plateb pro ${esc(u?u.name:'')}, které ještě nejsou zapsané. Zapíšou se s původním datem z výpisu. Platby poslané až 2 měsíce před začátkem nájmu (nájem předem) se přiřadí k prvním měsícům. Odškrtni ty, které tam nepatří.</div>
+    ${rs.map((r,i)=>`<div class="row" style="align-items:center"><input type="checkbox" data-rk="${i}" ${PM.R.on[i]?'checked':''} style="width:22px;height:22px;flex:none;margin:0"><div class="g" style="min-width:0"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.vs?' · VS '+esc(r.vs):''}${r.msg?' · '+esc(r.msg):''}</span></div><b style="flex:none">${fmt(r.amount)}</b></div>`).join('')}
+    <div class="btns" style="margin-top:12px"><button class="pri" id="rgo" data-a="pmRetroGo"></button><button data-a="pmSkip">Přeskočit</button><button data-a="pmBack">Zpět na nájemníka</button></div></div>`;
+    retroCount();return;
+  }
+  const ms=bankMonths();
+  M.innerHTML=`<div class="sheet"><h2>Spárovat platbu – ${esc(t.name)}</h2>
+  ${PM.us.length>1?`<label>Nemovitost<select id="pmu">${PM.us.map(id=>`<option value="${id}" ${id===PM.uid?'selected':''}>${esc(unitName(id))}</option>`).join('')}</select></label>`:`<div class="m">Nemovitost: <b>${esc(u?u.name:'–')}</b></div>`}
+  ${PM.done?`<div class="card" style="margin:10px 0"><b>✔ Hotovo</b><div class="m">${PM.done}</div></div>`:`<div class="m" style="margin:6px 0">Vyber měsíc výpisu a klepni na platbu od tohoto nájemníka. Číslo účtu i variabilní symbol se uloží k nemovitosti. Pak v uložených výpisech dohledám jeho další platby.</div>`}
+  <div class="m">${S.bank.length?`Uložené výpisy: ${S.bank.length} plateb, ${ms.length} měsíců.`:'Zatím nejsou uložené žádné výpisy.'}${PM.msg?' '+esc(PM.msg):''}</div>
+  <label>Přidat výpisy (.csv, můžeš víc souborů)<input type="file" id="pmf" multiple accept=".csv,.txt,text/csv"></label>
+  ${S.bank.length?`<label>Měsíc výpisu<select id="pmm"><option value="all" ${PM.mon==='all'?'selected':''}>Všechny měsíce</option>${ms.map(x=>`<option value="${x[0]}" ${x[0]===PM.mon?'selected':''}>${perLbl(x[0])} (${x[1]})</option>`).join('')}</select></label><input id="pmq" type="search" value="${esc(PM.q)}" placeholder="Hledat podle jména, účtu, symbolu, částky…" style="margin:8px 0">`:''}
+  <div id="pml"></div>
+  <div class="btns"><button data-a="pmBack">Zpět na nájemníka</button><button data-a="close">Zavřít</button></div></div>`;
+  pairList();
+}
+function retroCount(){
+  const by=new Map(S.bank.map(r=>[r.id,r])),sel=PM.R.rows.map(id=>by.get(id)).filter((r,i)=>r&&PM.R.on[i]),b=$('#rgo');
+  if(b){b.textContent='Zapsat vybrané ('+sel.length+' · '+fmt(sum(sel,'amount'))+')';b.disabled=!sel.length}
+}
+function pairUndep(i){
+  const r=S.bank[+i];if(!r||!r.dep)return;
+  const l=S.leases.find(x=>x.id===r.dep);
+  if(l){const v=Math.max(0,(+l.depositPaid||0)-(+r.amount||0));l.depositPaid=v?v:'';if(!v)l.depositPaidDate='';}
+  delete r.dep;save();
+  PM.done='Kauce zrušena: platba '+fmt(r.amount)+' ('+cd(r.date)+') je zase běžná platba a půjde spárovat jako nájem.';PM.step='list';PM.R=null;pairRender();
+}
+function pairDep(i){
+  const r=S.bank[+i],t=tenant(PM.tid),l=t&&pickLease(t,PM.uid);if(!r||!l)return;
+  if(r.dep){PM.done='Tato platba je už zapsaná jako kauce.';pairRender();return}
+  l.depositPaid=(+l.depositPaid||0)+(+r.amount||0);l.depositPaidDate=r.date;r.dep=l.id;save();
+  PM.done='Zapsáno jako <b>kauce</b>: '+fmt(r.amount)+' ('+cd(r.date)+') k nájmu '+esc(unitName(l.unitId))+'. Kauce zaplacená celkem: '+fmt(l.depositPaid)+'. Do nájmu a dluhů se nezapočítá.';
+  PM.step='list';PM.R=null;pairRender();
+}
+function pairPick(i){
+  const r=S.bank[+i],u=PM&&unit(PM.uid),t=tenant(PM.tid);if(!r||!u)return;
+  if(r.dep){PM.done='Tato platba je zapsaná jako kauce, k nájmu ji nejde spárovat.';pairRender();return}
+  const prev=pairMatch(r),msg=[],a=acN(r.acct),v=vsN(r.vs);
+  if(a){if(accList(u).includes(a))msg.push('Účet '+esc(r.acct)+' už u nemovitosti byl.');else{u.bankAcct=(u.bankAcct?String(u.bankAcct).trim()+', ':'')+r.acct.replace(/\s/g,'');msg.push('Účet '+esc(r.acct)+' uložen.')}}else msg.push('Platba nemá číslo účtu.');
+  if(v){if(vsList(u).includes(v))msg.push('Symbol '+esc(r.vs)+' už tam byl.');else{u.bankVs=(u.bankVs?String(u.bankVs).trim()+', ':'')+v;msg.push('Symbol '+esc(r.vs)+' uložen.')}}else msg.push('Platba nemá variabilní symbol.');
+  if(prev&&prev.u&&prev.u.id!==u.id)msg.push('Pozor: stejný účet nebo symbol je už i u nemovitosti '+esc(prev.u.name)+'. Při shodě rozhoduje symbol, případně částka rovná nájmu.');
+  save();PM.done=esc(u.name)+': '+msg.join(' ');
+  const l=pickLease(t,PM.uid),found=l?retroFind(PM.uid,l):[];
+  if(found.length){PM.step='retro';PM.R={lease:l.id,rows:found.map(x=>x.id),on:found.map(()=>true)}}else{PM.step='list';PM.done+=' V uložených výpisech nejsou další nezapsané platby tohoto plátce.'}
+  pairRender();
+}
+function pairRetroGo(){
+  const by=new Map(S.bank.map(r=>[r.id,r])),l=S.leases.find(x=>x.id===PM.R.lease);if(!l)return;
+  const items=PM.R.rows.map(id=>by.get(id)).filter((r,i)=>r&&PM.R.on[i]).map(r=>({unitId:l.unitId,leaseId:l.id,tenantId:l.tenantId,date:r.date,amount:r.amount,method:'transfer',note:(r.msg||r.name||'').slice(0,80),bankId:r.id}));
+  addPayments(items,list=>{PM.step='list';PM.R=null;PM.done='Zapsáno '+list.length+' plateb · '+fmt(sum(list,'amount'))+'. Dluh se přepočítal, zelené a červené měsíce najdeš v detailu nájemníka.';pairRender()});
+}
+
+/* ---------- Doplnění plateb za období (např. hotovost zpětně) ---------- */
+const addMonth=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+pad(m)};
+let FL=null;
+function fillForm(tid,v){
+  const t=tenant(tid);if(!t)return;
+  const ls=leasesOf(t).filter(l=>unit(l.unitId));
+  if(!ls.length){note('Nejdřív přiřaďte nájemníkovi nemovitost');return}
+  const l0=ls.find(lActive)||ls[0],u0=unit(l0.unitId);
+  const last=S.payments.filter(p=>p.tenantId===tid).map(p=>p.date||'').sort().pop()||'';
+  const from=last?addMonth(last.slice(0,7),1):(l0.start||'').slice(0,7);
+  openForm('Doplnit platby za období – '+t.name,[
+    {k:'leaseId',l:'Nemovitost',t:'select',o:ls.map(l=>[l.id,unitName(l.unitId)])},
+    {k:'from',l:'Od měsíce (např. 2024-08)',t:'month'},{k:'to',l:'Do měsíce',t:'month'},
+    {k:'amount',l:'Částka za měsíc v Kč (prázdné = nájem podle předpisu)',t:'number'},
+    {k:'day',l:'Den v měsíci, kdy platba přišla',t:'number'},
+    {k:'method',l:'Způsob platby',t:'select',o:METHODS},{k:'note',l:'Poznámka'}],
+    v||{leaseId:l0.id,from,to:addMonth(CUR,-1),amount:'',day:u0.dueDay||1,method:'cash',note:'doplněno zpětně'},
+    o=>{
+      const l=S.leases.find(x=>x.id===o.leaseId),u=l&&unit(l.unitId);if(!l||!u)throw new Error('Vyberte nemovitost');
+      if(!/^\d{4}-\d\d$/.test(o.from)||!/^\d{4}-\d\d$/.test(o.to))throw new Error('Vyplňte měsíce od a do');
+      if(o.from>o.to)throw new Error('Měsíc „od“ je později než „do“');
+      const items=[];let skipped=0,n=0;
+      for(let ym=o.from;ym<=o.to&&n<240;ym=addMonth(ym,1),n++){
+        if(l.start&&ym<l.start.slice(0,7))continue;if(l.end&&ym>l.end.slice(0,7))continue;
+        const rent=o.amount!==''?+o.amount:rentAt(u,ym);if(!(rent>0))continue;
+        if(S.payments.some(p=>p.leaseId===l.id&&(p.forPer===ym||(p.date||'').slice(0,7)===ym))){skipped++;continue}
+        const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),d=Math.min(Math.max(+o.day||1,1),dim);
+        items.push({id:uid(),unitId:l.unitId,leaseId:l.id,tenantId:l.tenantId,date:ym+'-'+pad(d),amount:rent,method:o.method,note:o.note||'',forPer:ym});
+      }
+      if(!items.length)throw new Error('V tomto období není co doplnit'+(skipped?' (měsíce, které už mají platbu, se přeskakují)':''));
+      FL={tid,items,skipped,form:{...o}};setTimeout(fillPreview,0);
+    });
+}
+function fillPreview(){
+  const it=FL.items;
+  M.innerHTML=`<div class="sheet"><h2>Zapsat tyto platby?</h2>
+  <div class="card" style="margin:10px 0"><b>${it.length} plateb · ${fmt(sum(it,'amount'))}</b>
+  <div class="m">${esc(unitName(it[0].unitId))} · ${esc(tenantName(FL.tid))}</div>
+  <div class="m">od ${perLbl(it[0].forPer)} do ${perLbl(it[it.length-1].forPer)}${FL.skipped?' · přeskočeno '+FL.skipped+' měsíců, které už platbu mají':''}</div></div>
+  <div class="m">Každá platba se zapíše s datem ${esc(it[0].date.slice(8)*1)}. v měsíci a započítá se na svůj měsíc, takže ve statistikách i v daních spadne tam, kam patří. Jednotlivé platby pak můžeš upravit nebo smazat v historii plateb.</div>
+  <table style="margin-top:8px">${it.slice(0,40).map(p=>`<tr><td>${cd(p.date)}</td><td class="n">${fmt(p.amount)}</td></tr>`).join('')}${it.length>40?`<tr><td colspan="2" class="m">… a dalších ${it.length-40}</td></tr>`:''}</table>
+  <div class="btns" style="margin-top:12px"><button class="pri" data-a="fillGo">Zapsat ${it.length} plateb</button><button data-a="fillBack">Zpět</button><button data-a="close">Zrušit</button></div></div>`;
+  M.hidden=false;
+}
+function fillGo(){
+  if(!FL)return;const {tid,items}=FL;FL=null;
+  items.forEach(p=>S.payments.push(p));save();detail(tid);note('Doplněno '+items.length+' plateb');
+}
+function bankModal(stored){
+  BK=null;
+  M.innerHTML=`<div class="sheet"><h2>${stored?'Zkontrolovat platby':'Import výpisu z banky'}</h2>
+  <div class="m">${stored?'Ukazuji příchozí platby z uložených výpisů, které ještě nejsou zapsané k nájemníkům. Nic se nezapíše, dokud to nepotvrdíš. Můžeš také nahrát další výpis.':'Nahraj CSV výpis z Komerční banky. Přečtu z něj jen příchozí platby a nic nezapíšu, dokud to nepotvrdíš. Soubor se nikam neukládá.'}</div>
+  <label>Soubor výpisu (.csv)<input type="file" id="bkf" accept=".csv,.txt,text/csv"></label>
+  <div id="bk"></div>
+  ${stored?'':'<h3>Uložené výpisy</h3>'+bankSummary()}
+  <div class="btns"><button data-a="close">Zavřít</button></div></div>`;
+  M.hidden=false;
+  $('#bkf').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const rows=parseBank(decBytes(new Uint8Array(await f.arrayBuffer())));bankStore(rows,f.name);
+      const have=bankHave();
+      const ign=new Set((S.settings.ignored||[]).map(x=>x.key));let nIgn=0;
+      BK={rows:rows.filter(r=>{if(ign.has(bkKey(r))&&!(pairMatch(r)||{}).u){nIgn++;return false}return true}).map(r=>{const dup=!!r.id&&have.has(r.id);return Object.assign(r,dup?{state:'dup',unitId:'',on:false}:bankMatch(r))}),nIgn};
+      bankRender();
+    }catch(err){$('#bk').innerHTML='<div class="m" style="color:#b3261e">'+esc(err.message)+'</div>'}
+  };
+  if(stored){
+    const have=bankHave(),ign=new Set((S.settings.ignored||[]).map(x=>x.key));let nIgn=0;
+    const rows=S.bank.filter(r=>r.id&&!have.has(r.id)&&r.date).map(r=>Object.assign({},r)).sort((a,b)=>a.date.localeCompare(b.date));
+    BK={rows:rows.filter(r=>{if(ign.has(bkKey(r))&&!(pairMatch(r)||{}).u){nIgn++;return false}return true}).map(r=>Object.assign(r,bankMatch(r))),nIgn};
+    if(BK.rows.length)bankRender();else $('#bk').innerHTML='<div class="card" style="margin-top:10px"><b>✔ Vše je zapsané</b><div class="m">V uložených výpisech nejsou žádné nezapsané platby'+(nIgn?' (vyřazených: '+nIgn+')':'')+'.</div></div>'+skipBox();
+  }
+  M.onchange=e=>{
+    const t=e.target,i=t.dataset&&(t.dataset.bs??t.dataset.bi??t.dataset.ba??t.dataset.bp);if(i==null||!BK)return;const r=BK.rows[+i];
+    if(t.dataset.bs!=null){r.unitId=t.value;r.on=!!t.value;r.paired=false;r.pair=!!(t.value&&(r.acct||r.vs));if(r.state==='none'&&t.value)r.state='check'}else if(t.dataset.bp!=null){r.pair=t.checked}else if(t.dataset.ba!=null){r.always=t.checked&&!!r.unitId;if(r.always)r.on=true}else r.on=t.checked&&!!r.unitId;
+    bankRender();
+  };
+}
+function skipBox(){
+  const l=S.bank.filter(r=>r.skip).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!l.length)return'';
+  return`<details class="more" style="margin-top:10px"><summary>Vyřazené platby (${l.length}) – nenabízejí se k párování</summary>${l.map(r=>`<div class="row" style="opacity:.55;cursor:default"><div class="g"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.msg?' · '+esc(r.msg):''}${r.vs?' · VS '+esc(r.vs):''}</span></div><div class="r" style="flex:none;gap:8px"><b>${fmt(r.amount)}</b><button class="sm" data-a="bkUnskip" data-id="${esc(r.id)}">Obnovit</button></div></div>`).join('')}</details>`;
+}
+function bankSkip(i){
+  const r=BK&&BK.rows[+i];if(!r)return;const b=S.bank.find(x=>x.id===r.id);if(b)b.skip=true;
+  BK.rows.splice(+i,1);BK.nIgn=(BK.nIgn||0);save();
+  if(BK.rows.length)bankRender();else $('#bk').innerHTML='<div class="card" style="margin-top:10px"><b>✔ Vše je zapsané</b><div class="m">Žádné další platby ke kontrole.</div></div>'+skipBox();
+}
+function bankUnskip(id){const b=S.bank.find(x=>x.id===id);if(b)delete b.skip;save();bankModal(true)}
+function bankRender(){
+  const rs=BK.rows,opts=r=>'<option value="">– nepřiřazovat –</option>'+S.units.filter(u=>S.leases.some(l=>l.unitId===u.id)).map(u=>{const l=leaseFor(u.id,r.date);return`<option value="${u.id}" ${u.id===r.unitId?'selected':''}>${esc(u.name)}${l?' – '+esc(tenantName(l.tenantId)):''}</option>`}).join('');
+  const row=(r,i)=>`<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><input type="checkbox" data-bi="${i}" ${r.on?'checked':''} ${r.unitId?'':'disabled'} style="width:22px;height:22px;flex:none;margin:2px 0 0"><div class="g" style="flex:1 1 0;min-width:0"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.msg?' · '+esc(r.msg):''}${r.vs?' · VS '+esc(r.vs):''}</span>${r.why?`<span class="m" style="color:#8a5a00">${esc(r.why)}</span>`:''}</div><b style="flex:none">${fmt(r.amount)}</b><select data-bs="${i}" style="flex:1 1 100%;margin:0">${opts(r)}</select>${r.paired?'<span class="m" style="flex:1 1 auto">✔ Spárováno s nemovitostí (účet / symbol)</span>':`<label style="flex:1 1 auto;display:flex;align-items:center;gap:6px;font-size:13px;margin:0"><input type="checkbox" data-bp="${i}" ${r.pair?'checked':''} ${r.unitId&&(r.acct||r.vs)?'':'disabled'} style="width:18px;height:18px;margin:0;flex:none">Spárovat účet a symbol s nemovitostí</label>`}<div class="r" style="flex:1 1 100%;gap:6px;justify-content:flex-end"><button class="sm" data-a="bkSkip" data-id="${i}">Vyřadit platbu</button><button class="sm" data-a="bkIgnore" data-id="${i}">Trvale vyřadit účet</button></div></div>`;
+  const grp=(st,title)=>{const l=rs.map((r,i)=>[r,i]).filter(x=>x[0].state===st);return l.length?`<h3>${title} (${l.length})</h3>`+l.map(x=>row(x[0],x[1])).join(''):''};
+  const on=rs.filter(r=>r.on&&r.unitId),dup=rs.filter(r=>r.state==='dup').length;
+  $('#bk').innerHTML=`<div class="m" style="margin-top:10px">Příchozích plateb ve výpisu: <b>${rs.length}</b>${dup?` · už zapsáno dříve: ${dup}`:''}${BK.nIgn?` · vyřazeno: ${BK.nIgn}`:''}</div>`+
+    grp('auto','Přiřazeno automaticky')+grp('check','Ke kontrole – potvrď')+grp('none','Nepřiřazeno')+
+    `<div class="btns" style="margin-top:12px"><button class="pri" data-a="bkGo" ${on.length?'':'disabled'}>Zapsat vybrané (${on.length} · ${fmt(sum(on,'amount'))})</button><button data-a="bkAll">Zaškrtnout všechny přiřazené</button></div>`+
+    `<div class="m" style="margin-top:8px">Zapamatovaní plátci: ${(S.settings.payers||[]).length} · vyřazené účty: ${(S.settings.ignored||[]).length} <button class="sm" data-a="bkIgnList">Vyřazené účty</button></div>`+skipBox();
+}
+function bankGo(){
+  const items=[];
+  BK.rows.filter(r=>r.on&&r.unitId).forEach(r=>{
+    const l=leaseFor(r.unitId,r.date);if(!l)return;
+    items.push({unitId:r.unitId,leaseId:l.id,tenantId:l.tenantId,date:r.date,amount:r.amount,method:'transfer',note:(r.msg||r.name||'').slice(0,80),bankId:r.id,_n:r.name||r.acct});
+    if(r.pair&&!r.paired){const u=unit(r.unitId),a=acN(r.acct),v=vsN(r.vs);
+      if(u){if(a&&!accList(u).includes(a))u.bankAcct=(u.bankAcct?String(u.bankAcct).trim()+', ':'')+r.acct.replace(/\s/g,'');if(v&&!vsList(u).includes(v))u.bankVs=(u.bankVs?String(u.bankVs).trim()+', ':'')+v}}
+  });
+  const skipped=BK.rows.filter(r=>r.state!=='dup'&&!(r.on&&r.unitId)).length;BK=null;
+  addPayments(items,done=>{
+    const by={};done.forEach(r=>{(by[r.unitId]=by[r.unitId]||[]).push(r)});
+    const h=`<h3>Přišlo ✔ ${done.length} plateb · ${fmt(sum(done,'amount'))}</h3>`+Object.keys(by).map(u=>`<div class="row"><div class="g"><b>${esc(unitName(u))}</b><span class="m">${by[u].map(r=>esc(r._n||'')+' · '+cd(r.date)).join('<br>')}</span></div><b>${fmt(sum(by[u],'amount'))}</b></div>`).join('')+
+      `<div class="m" style="margin-top:8px">Spárované účty a symboly jsou uložené u nemovitostí, příště se přiřadí samy.${skipped?` Nezapsáno: ${skipped} plateb (nepatří k nájmu nebo čekají na přiřazení).`:''}</div>`;
+    if($('#bk'))$('#bk').innerHTML=h;else{M.innerHTML=`<div class="sheet"><h2>Import výpisu z banky</h2>${h}<div class="btns"><button data-a="close">Zavřít</button></div></div>`;M.hidden=false}
+  });
+}
+function bankIgnore(i){
+  const r=BK.rows[+i],key=bkKey(r);
+  if(!S.settings.ignored.some(x=>x.key===key))S.settings.ignored.push({key,acct:r.acct,name:r.name});
+  S.settings.payers=S.settings.payers.filter(x=>x.key!==key);
+  const n=BK.rows.filter(x=>bkKey(x)===key).length;BK.rows=BK.rows.filter(x=>bkKey(x)!==key);BK.nIgn=(BK.nIgn||0)+n;
+  save();bankRender();
+}
+function bankIgnList(){
+  const l=S.settings.ignored;
+  $('#bk').innerHTML=`<h3>Vyřazené účty (${l.length})</h3>`+(l.length?l.map((x,i)=>`<div class="row"><div class="g"><b>${esc(x.name||'(bez názvu)')}</b><span class="m">${esc(x.acct||'bez čísla účtu')}</span></div><button class="sm" data-a="bkUnign" data-id="${i}">Obnovit</button></div>`).join(''):'<div class="m">Žádné.</div>')+`<div class="btns"><button data-a="bank">Zpět</button></div>`;
+}
+const payersOf=t=>{const us=new Set(leasesOf(t).map(l=>l.unitId));return S.settings.payers.filter(x=>x.tenantId===t.id||(!x.tenantId&&us.has(x.unitId)))};
+function payerForm(id){
+  const x=S.settings.payers.find(p=>p.id===id);if(!x)return;
+  const back=()=>{const t=tenant(x.tenantId);setTimeout(()=>{if(t)detail(t.id)},0)};
+  openForm('Bankovní účet plátce – '+(x.name||x.key),[{k:'unitId',l:'Přiřazeno k nemovitosti',t:'select',o:S.units.filter(u=>S.leases.some(l=>l.unitId===u.id)).map(u=>[u.id,u.name])},
+    {k:'always',l:'Platí pro',t:'select',o:[['','Jen částku '+fmt(x.amount)],['1','Jakoukoli částku']]}],{unitId:x.unitId,always:x.always?'1':''},
+    o=>{x.unitId=o.unitId;x.always=o.always==='1';const l=leaseFor(o.unitId,TODAY);if(l)x.tenantId=l.tenantId;save();const t=tenant(x.tenantId);setTimeout(()=>t&&detail(t.id),0)},
+    ()=>{S.settings.payers=S.settings.payers.filter(p=>p.id!==id);save();back()});
+}
+
+function rentDel(key,el){
+  if(PEND!==key){PEND=key;el.textContent='Smazat?';return}
+  PEND=null;const [uid0,i]=key.split(':'),u=unit(uid0),h=(u.rentHist||[]).slice().sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+  h.splice(+i,1);u.rentHist=h.length>1?h:[];if(h.length)u.rent=h[h.length-1].amount;save();unitDet(uid0);
+}
+document.addEventListener('click',e=>{
+  if(e.target===M){if(AP)apDone(null);M.hidden=true;return}
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(!loaded&&a!=='close'){note('Načítám data, chvilku strpení…');return}
+  ({tab:()=>{tab=id;M.hidden=true;render();window.scrollTo(0,0)},close:()=>{if(AP)apDone(null);M.hidden=true},newUnit:()=>unitForm(),editUnit:()=>unitForm(id),unitDet:()=>unitDet(id),setOff:()=>{const u=unit(id);u.official=el.dataset.v;put('units',u);unitDet(id)},rentChange:()=>chgForm(id),rentDel:()=>rentDel(id,el),
+    newTenant:()=>tenantForm(),editTenant:()=>tenantForm(id),newLease:()=>leaseForm(null,id),newLeaseT:()=>leaseForm(null,null,id),editLease:()=>leaseForm(id),endLease:()=>endForm(id),
+    newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),gapForm:()=>gapForm(),bank:()=>bankModal(),bkCheck:()=>bankModal(true),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkSkip:()=>bankSkip(id),bkUnskip:()=>bankUnskip(id),bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),pairPay:()=>pairModal(id),pmPick:()=>pairPick(id),pmDep:()=>pairDep(id),pmUndep:()=>pairUndep(id),pmBack:()=>{const t=PM&&PM.tid;if(t)detail(t)},pmRetroGo:()=>pairRetroGo(),fillPay:()=>fillForm(id),fillGo:()=>fillGo(),fillBack:()=>{const f=FL&&FL.form,t=FL&&FL.tid;FL=null;fillForm(t,f)},dRestore:()=>dRestoreList(),dRestPick:()=>dRestPick(id),dRestGo:()=>dRestGo(),dRestBack:()=>dRestoreRender(),pmSkip:()=>{PM.step='list';PM.R=null;pairRender()},apPick:()=>apDone(AP.opts[+id].per),apSel:()=>apDone($('#apm').value),apAuto:()=>apDone(''),bkDel:()=>{if(PEND!=='bkDel'+id){PEND='bkDel'+id;el.textContent='Opravdu smazat?';return}PEND=null;S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();dataModal()},bkView:()=>bankView(id),bkViewGo:()=>{if(id)bankView(id)},bkEdit:()=>{const [ym,bk]=id.split('|');openForm('Upravit výpis – '+perLbl(ym),[{k:'bank',l:'Banka (název)'}],{bank:bk},o=>{const nb=(o.bank||'').trim()||'Komerční banka';S.bank.forEach(r=>{if(bGrpKey(r)===id)r.bank=nb});save();setTimeout(dataModal,0)},()=>{S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();setTimeout(dataModal,0)})},
+    newCost:()=>costForm(),newCostU:()=>costForm(null,id),editCost:()=>costForm(id),
+    newExp:()=>expForm(),newExpU:()=>expForm(null,id),editExp:()=>expForm(id),
+    data:()=>dataModal(),syncNow:()=>syncNow(),dConn:()=>dConnect(),dOff:()=>dDisconnect(),dRemote:()=>dUseRemote(),dLocal:()=>dUseLocal(),dCancel:()=>{DP=null;M.hidden=true;dNote('Disk: synchronizace odložena')},exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
+});
+(async()=>{
+  render();note('Načítám…');
+  try{
+    const [user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(!user||!db)throw 0;
+    const uidv=await user.id();
+    ref=db.collection('data/users/'+uidv).doc('state');
+    const s=await ref.get();
+    if(s.exists)S=norm(s.data());
+    canSave=true;note('Data uložena v cloudu (soukromě)');
+  }catch(e){
+    ref=null;
+    try{const l=localStorage.getItem('nem');if(l)S=norm(JSON.parse(l));canSave=true;note('Ukládání jen v tomto prohlížeči')}catch(_){note('Bez ukládání')}
+  }
+  S=norm(S);
+  loaded=true;
+  render();
+  if(MIGRATED)persist();
+  if(DV.on)dSync();
+})();
+</script>
+</body>
+</html>
