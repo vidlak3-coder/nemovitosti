@@ -14,9 +14,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-app
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:18px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .m{color:var(--mut);font-size:13px}
-nav{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
-nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
-nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;color:var(--mut);padding:8px 2px 7px;font:inherit;font-size:11.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{color:var(--ac);font-weight:600}
+.wrap{padding-bottom:84px}
+.seg{display:flex;gap:6px;margin:0 0 12px}.seg button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px;border-radius:999px;font:inherit;cursor:pointer}.seg button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.todo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}.todo .g{flex:1}.todo .ic{font-size:20px}
+.menu .row{cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
 .card .v{font-size:22px;font-weight:650;margin-top:2px}
@@ -60,7 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px
 </head>
 <body>
 <div class="wrap">
-<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span><span class="m" id="st"></span> <button class="sm" data-a="syncNow">🔄 Synchronizace</button> <button class="sm" data-a="data">⚙ Záloha a import</button></span></header>
+<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span class="m" id="st"></span></header>
 <nav id="nav"></nav>
 <button class="inc" data-a="newPay">💰 Příchozí platba</button>
 <main id="main"></main>
@@ -78,6 +83,8 @@ const cd=s=>s?s.split('-').reverse().map(Number).join('. '):'–';
 const sum=(a,k='left')=>a.reduce((s,c)=>s+(+c[k]||0),0);
 const KEYS=['units','tenants','leases','payments','costs','expenses','bank'];
 let S={units:[],tenants:[],leases:[],payments:[],costs:[],expenses:[],bank:[],settings:{taxRate:10.5,payers:[],ignored:[]}},ref=null,canSave=false,loaded=false,tab='dash',t0,IM=null,SEED=null,MIGRATED=false,PEND=null;
+const NAV=[['dash','🏠','Dnes'],['pays','💰','Platby'],['tenants','👥','Lidé a nemovitosti'],['more','⋯','Víc']];
+const navKey=t=>t==='units'?'tenants':(t==='exp'||t==='stats')?'more':t;
 const TABS=[['dash','Přehled'],['tenants','Nájemníci'],['units','Nemovitosti'],['pays','Platby'],['exp','Výdaje'],['stats','Statistiky']];
 const TYPES=['Byt','Garáž','Dům','Jiné'];
 const KINDS=['Daň','Fond oprav','Záloha / služby','Pojištění','Ostatní'];
@@ -214,7 +221,16 @@ function trow(t){
   let sub;
   if(act){const one=al.length===1?unit(al[0].unitId):null;sub=`${esc(al.map(l=>unitName(l.unitId)).join(' + ')||'bez nemovitosti')} · nájem ${fmt(c.rent)}${one?' · splatnost '+esc(one.dueDay||1)+'. v měsíci':''}`}
   else{const st=ls.map(l=>l.start).filter(Boolean).sort()[0],en=ls.map(l=>l.end).filter(Boolean).sort().pop();sub=`${esc(ls.map(l=>unitName(l.unitId)).join(' + '))} · období ${cd(st)} – ${cd(en)}`}
-  return`<div class="row${act?'':' old'}" data-a="det" data-id="${t.id}"><div class="g"><b>${esc(t.name)}</b><span class="m">${sub}</span></div><div class="r">${act?badge(c):(c.overdue>0?badge(c):'<span class="b">Bývalý · zaplaceno '+fmt(c.paid)+'</span>')}<button class="sm" data-a="pay" data-id="${t.id}">+ Platba</button></div></div>`;
+  return`<div class="row${act?'':' old'}" data-a="det" data-id="${t.id}"><div class="g"><b>${esc(t.name)}</b><span class="m">${sub}</span></div><div class="r">${act?badge(c):(c.overdue>0?badge(c):'<span class="b">Bývalý · zaplaceno '+fmt(c.paid)+'</span>')}<button class="sm" data-a="pay" data-id="${t.id}">${act?'Zaplatil':'+ Platba'}</button></div></div>`;
+}
+function todoBlock(){
+  const have=bankHave(),ign=new Set((S.settings.ignored||[]).map(x=>x.key));
+  const nb=S.bank.filter(r=>r.id&&!have.has(r.id)&&r.date&&(pairMatch(r)||{}).u&&leaseFor(pairMatch(r).u.id,r.date)).length;
+  const ends=S.leases.filter(l=>!l.end||l.end>=TODAY).map(l=>({l,d:l.contractUntil||''})).filter(x=>x.d).map(x=>({...x,n:Math.round((new Date(x.d)-new Date(TODAY))/864e5)})).filter(x=>x.n<=60&&x.n>=-90).sort((a,b)=>a.n-b.n);
+  const out=[];
+  if(nb)out.push(`<div class="todo"><span class="ic">🏦</span><div class="g"><b>${nb} ${nb===1?'platba je připravená':nb<5?'platby jsou připravené':'plateb je připravených'} k zapsání</b><span class="m">poznal jsem plátce ve výpisech, nic se nezapíše bez potvrzení</span></div><button class="sm" data-a="bkCheck">Zkontrolovat</button></div>`);
+  ends.forEach(x=>out.push(`<div class="todo"><span class="ic">📅</span><div class="g"><b>${x.n>=0?'Smlouva končí za '+x.n+' '+(x.n===1?'den':x.n>=2&&x.n<=4?'dny':'dní'):'Platnost smlouvy vypršela před '+(-x.n)+' dny'}</b><span class="m">${esc(tenantName(x.l.tenantId))} · ${esc(unitName(x.l.unitId))} · ${cd(x.d)}</span></div><button class="sm" data-a="det" data-id="${x.l.tenantId}">Otevřít</button></div>`));
+  return out.length?'<h3>Co řešit dnes</h3>'+out.join(''):'';
 }
 function dash(){
   const cm=new Map(S.tenants.map(t=>[t.id,calcT(t)])),grp=c=>c.overdue>0?0:c.soon>0?1:2;
@@ -230,22 +246,30 @@ function dash(){
   <div class="card tap" data-a="bd" data-id="soon"><div class="m">Čeká na zaplacení ›</div><div class="v">${fmt(sn)}</div></div>
   <div class="card tap" data-a="bd" data-id="paid"><div class="m">Zaplaceno tento měsíc ›</div><div class="v">${fmt(mon)}</div></div>
   <div class="card"><div class="m">Obsazeno</div><div class="v">${occ} / ${S.units.length}</div></div></div>
-  <h3>Nájemníci a stav plateb</h3>`+(ts.length?ts.map(trow).join(''):'<div class="empty">Zatím žádní nájemníci. Začněte přidáním nemovitosti a pak nájemníka, nebo naimportujte data (⚙ Záloha a import).</div>');
+  `+todoBlock()+`<h3>Nájemníci a stav plateb</h3>`+(ts.length?ts.map(trow).join(''):'<div class="empty">Zatím žádní nájemníci. Začněte přidáním nemovitosti a pak nájemníka, nebo naimportujte data (⚙ Záloha a import).</div>');
+}
+const segP=()=>`<div class="seg"><button class="${tab==='tenants'?'on':''}" data-a="tab" data-id="tenants">Nájemníci</button><button class="${tab==='units'?'on':''}" data-a="tab" data-id="units">Nemovitosti</button></div>`;
+function moreTab(){
+  const it=(ic,t,sub,a,id)=>`<div class="row" data-a="${a}"${id?` data-id="${id}"`:''}><div class="g"><b>${ic} ${t}</b>${sub?`<span class="m">${sub}</span>`:''}</div><span class="m">›</span></div>`;
+  return`<h2>Víc</h2><div class="menu">`+
+    it('🧾','Výdaje a pravidelné náklady','','tab','exp')+it('📊','Statistiky a daně','','tab','stats')+
+    it('🔄','Synchronizace s Googlem',DV.on?'Připojeno · '+esc(dMsg||'klepni pro synchronizaci'):'Zatím nepřipojeno','syncNow')+
+    it('🕘','Obnovit ze zálohy','Zálohy z Google Disku','dRestore')+it('⚙','Záloha a import souboru','Stáhnout, nahrát, Disk','data')+`</div>`;
 }
 function tenantsTab(){
   const rr=new Map(S.tenants.map(t=>[t.id,+calcT(t).rent||0])),cur=S.tenants.filter(tActive).sort((a,b)=>rr.get(b.id)-rr.get(a.id)||(a.name||'').localeCompare(b.name||'','cs')),old=S.tenants.filter(t=>!tActive(t)).sort((a,b)=>{const e=t=>leasesOf(t).map(l=>l.end).sort().pop()||'';return e(b).localeCompare(e(a))});
-  return`<div class="bar"><h2>Nájemníci</h2><button class="pri" data-a="newTenant">+ Nájemník</button></div>`
+  return segP()+`<div class="bar"><h2>Nájemníci</h2><button class="pri" data-a="newTenant">+ Nájemník</button></div>`
     +(cur.length?cur.map(trow).join(''):'<div class="empty">Žádní současní nájemníci.</div>')
     +(old.length?'<h3>Bývalí nájemníci</h3>'+old.map(trow).join(''):'');
 }
 function unitsTab(){
-  return`<div class="bar"><h2>Nemovitosti</h2><button class="pri" data-a="newUnit">+ Nemovitost</button></div>`+(S.units.length?[...S.units].sort((a,b)=>{const o={'Byt':0,'Garáž':1},ta=o[a.type]??2,tb=o[b.type]??2;return ta-tb||cityRank(a.city)-cityRank(b.city)||(+b.rent||0)-(+a.rent||0)||(a.name||'').localeCompare(b.name||'','cs')}).map(u=>{
+  return segP()+`<div class="bar"><h2>Nemovitosti</h2><button class="pri" data-a="newUnit">+ Nemovitost</button></div>`+(S.units.length?[...S.units].sort((a,b)=>{const o={'Byt':0,'Garáž':1},ta=o[a.type]??2,tb=o[b.type]??2;return ta-tb||cityRank(a.city)-cityRank(b.city)||(+b.rent||0)-(+a.rent||0)||(a.name||'').localeCompare(b.name||'','cs')}).map(u=>{
     const l=activeLeaseOfUnit(u);
     return`<div class="row ${u.type==='Byt'?'tb':u.type==='Garáž'?(u.city==='Štramberk'?'tg tg2':'tg'):''}" data-a="unitDet" data-id="${u.id}"><div class="g"><b>${esc(u.name)} <span class="m">· ${esc(u.type)}${u.area?' · '+esc(u.area)+' m²':''}${+u.rent?' · '+fmt(u.rent):''}</span></b><span class="m">${[esc(u.city),esc(u.address)].filter(Boolean).join(', ')}</span>${(()=>{const ps=S.payments.filter(p=>p.unitId===u.id);if(!ps.length)return'';const t=sum(ps,'amount'),x=ps.reduce((a,p)=>a+taxBase(p),0)*(+S.settings.taxRate||0)/100;return`<span class="m">Přišlo ${fmt(t)} · v čistém ${fmt(t-x)}</span>`})()}</div><div class="r">${offLabel(u)?`<span class="b ${u.official==='yes'?'blu':''}">${offLabel(u)}</span>`:''}<span class="b ${l?'grn':'amb'}">${l?esc(tenantName(l.tenantId)):'Volné'}</span></div></div>`}).join(''):'<div class="empty">Žádné nemovitosti.</div>');
 }
 function paysTab(){
   const ps=[...S.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  return`<div class="bar"><h2>Platby <span class="m">(${ps.length})</span></h2><span><button data-a="bank">🏦 Výpis z banky</button> <button class="pri" data-a="newPay">+ Platba</button></span></div>`+(ps.length?ps.map(p=>`<div class="row" data-a="editPay" data-id="${p.id}"><div class="g"><b>${esc(tenantName(p.tenantId))}</b><span class="m">${cd(p.date)} · ${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.note?' · '+esc(p.note):''}</span></div><b>${fmt(p.amount)}</b></div>`).join(''):'<div class="empty">Zatím žádné platby.</div>');
+  return`<div class="bar"><h2>Platby <span class="m">(${ps.length})</span></h2><span><button data-a="bank">🏦 Výpis</button> <button data-a="bkCheck">✔ Zkontrolovat</button> <button class="pri" data-a="newPay">+ Platba</button></span></div>`+(ps.length?ps.map(p=>`<div class="row" data-a="editPay" data-id="${p.id}"><div class="g"><b>${esc(tenantName(p.tenantId))}</b><span class="m">${cd(p.date)} · ${esc(unitName(p.unitId))}${methodLabel(p.method)?' · '+methodLabel(p.method):''}${p.note?' · '+esc(p.note):''}</span></div><b>${fmt(p.amount)}</b></div>`).join(''):'<div class="empty">Zatím žádné platby.</div>');
 }
 const costActive=c=>c.from&&c.from.slice(0,7)<=CUR&&(!c.to||c.to.slice(0,7)>=CUR);
 function expTab(){
@@ -260,8 +284,9 @@ function expTab(){
   +(es.length?es.map(e=>`<div class="row" data-a="editExp" data-id="${e.id}"><div class="g"><b>${esc(unitName(e.unitId))}</b><span class="m">${cd(e.date)} · ${esc(e.category)}${e.note?' · '+esc(e.note):''}</span></div><b>${fmt(e.amount)}</b></div>`).join(''):'<div class="empty">Zatím žádné výdaje.</div>');
 }
 function render(){
-  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
-  $('#main').innerHTML=loaded?{dash,tenants:tenantsTab,units:unitsTab,pays:paysTab,exp:expTab,stats:statsTab}[tab]():'<div class="empty">Načítám data…</div>';
+  $('#nav').innerHTML=NAV.map(([k,ic,l])=>`<button class="${navKey(tab)===k?'on':''}" data-a="tab" data-id="${k}"><i>${ic}</i>${l}</button>`).join('');
+  const inc=document.querySelector('button.inc');if(inc)inc.hidden=!(tab==='dash'||tab==='pays');
+  $('#main').innerHTML=loaded?{dash,tenants:tenantsTab,units:unitsTab,pays:paysTab,exp:expTab,stats:statsTab,more:moreTab}[tab]():'<div class="empty">Načítám data…</div>';
 }
 
 /* ---------- Formuláře ---------- */
@@ -936,10 +961,25 @@ function bankStore(rows,fname){
 function bankMonths(){const m={};S.bank.forEach(r=>{const k=(r.date||'').slice(0,7);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[0].localeCompare(a[0]))}
 const bGrpKey=r=>(r.date||'').slice(0,7)+'|'+(r.bank||'Komerční banka');
 function bankGroups(){const m={};S.bank.forEach(r=>{const k=bGrpKey(r);if(!r.date)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[0].localeCompare(a[0]))}
+function bankView(key,q){
+  const gs=bankGroups().map(x=>x[0]),i=gs.indexOf(key);if(i<0){dataModal();return}
+  const [ym,bk]=key.split('|'),qq=nz(q||'');
+  const all=S.bank.filter(r=>bGrpKey(r)===key).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(+b.amount||0)-(+a.amount||0));
+  const rows=qq?all.filter(r=>nz([r.name,r.acct,r.vs,r.msg,r.amount,cd(r.date)].join(' ')).includes(qq)):all;
+  const st=r=>{const p=S.payments.find(x=>x.bankId===r.id);if(p)return{t:'Zapsáno · '+esc(tenantName(p.tenantId)),c:'grn'};if(r.dep)return{t:'Kauce',c:'amb'};if(r.skip)return{t:'Vyřazená',c:''};return{t:'Nezapsáno',c:'amb'}};
+  const cnt={w:all.filter(r=>S.payments.some(x=>x.bankId===r.id)).length,s:all.filter(r=>r.skip).length};
+  M.innerHTML=`<div class="sheet"><h2>${perLbl(ym)} · ${esc(bk)}</h2>
+  <div class="m">${all.length} plateb · celkem ${fmt(sum(all,'amount'))} · zapsáno ${cnt.w}${cnt.s?' · vyřazeno '+cnt.s:''}</div>
+  <div class="btns" style="margin:8px 0"><button class="sm" data-a="bkViewGo" data-id="${i<gs.length-1?esc(gs[i+1]):''}" ${i<gs.length-1?'':'disabled'}>‹ Starší</button><button class="sm" data-a="bkViewGo" data-id="${i>0?esc(gs[i-1]):''}" ${i>0?'':'disabled'}>Novější ›</button></div>
+  <input id="bkvq" placeholder="Hledat jméno, částku, účet…" value="${esc(q||'')}" data-k="${esc(key)}" style="margin-bottom:8px">
+  <div style="max-height:55vh;overflow:auto">${rows.length?rows.map(r=>{const s=st(r);return`<div class="row" style="cursor:default${r.skip?';opacity:.55':''}"><div class="g"><b>${esc(r.name||r.acct||'(bez názvu)')}</b><span class="m">${cd(r.date)}${r.acct?' · '+esc(r.acct):''}${r.vs?' · VS '+esc(r.vs):''}${r.msg?' · '+esc(r.msg):''}</span><span class="b ${s.c}" style="align-self:flex-start;margin-top:3px">${s.t}</span></div><b>${fmt(r.amount)}</b></div>`}).join(''):'<div class="m">Nic nenalezeno.</div>'}</div>
+  <div class="btns"><button data-a="data">Zpět</button><button data-a="close">Zavřít</button></div></div>`;
+  const inp=$('#bkvq');inp.oninput=()=>{const v=inp.value,p=inp.selectionStart;bankView(key,v);const n=$('#bkvq');n.focus();n.setSelectionRange(p,p)};
+}
 function bankSummary(){
   const gs=bankGroups();
   if(!gs.length)return '<div class="m">Zatím nejsou uložené žádné výpisy.</div>';
-  const row=([k,n])=>{const [ym,bk]=k.split('|');return `<div class="row" style="cursor:default"><div class="g"><b>${perLbl(ym)}</b><span class="m">${esc(bk)} · ${n} ${n===1?'platba':n<5?'platby':'plateb'}</span></div><div class="r"><button class="sm" data-a="bkEdit" data-id="${esc(k)}">Upravit</button><button class="sm dng" data-a="bkDel" data-id="${esc(k)}">Smazat</button></div></div>`};
+  const row=([k,n])=>{const [ym,bk]=k.split('|');return `<div class="row" style="cursor:default"><div class="g"><b>${perLbl(ym)}</b><span class="m">${esc(bk)} · ${n} ${n===1?'platba':n<5?'platby':'plateb'}</span></div><div class="r"><button class="sm" data-a="bkView" data-id="${esc(k)}">Zobrazit</button><button class="sm" data-a="bkEdit" data-id="${esc(k)}">Upravit</button><button class="sm dng" data-a="bkDel" data-id="${esc(k)}">Smazat</button></div></div>`};
   return `<div class="m">Uloženo: <b>${S.bank.length}</b> příchozích plateb ve ${gs.length} výpisech.</div>${gs.slice(0,3).map(row).join('')}${gs.length>3?`<details class="more"><summary>Zobrazit dalších ${gs.length-3} výpisů</summary>${gs.slice(3).map(row).join('')}</details>`:''}`;
 }
 const perLbl=p=>MON[+p.slice(5)-1]+' '+p.slice(0,4);
@@ -1150,6 +1190,7 @@ function bankModal(stored){
   <div class="m">${stored?'Ukazuji příchozí platby z uložených výpisů, které ještě nejsou zapsané k nájemníkům. Nic se nezapíše, dokud to nepotvrdíš. Můžeš také nahrát další výpis.':'Nahraj CSV výpis z Komerční banky. Přečtu z něj jen příchozí platby a nic nezapíšu, dokud to nepotvrdíš. Soubor se nikam neukládá.'}</div>
   <label>Soubor výpisu (.csv)<input type="file" id="bkf" accept=".csv,.txt,text/csv"></label>
   <div id="bk"></div>
+  ${stored?'':'<h3>Uložené výpisy</h3>'+bankSummary()}
   <div class="btns"><button data-a="close">Zavřít</button></div></div>`;
   M.hidden=false;
   $('#bkf').onchange=async e=>{
@@ -1244,7 +1285,7 @@ document.addEventListener('click',e=>{
   if(!loaded&&a!=='close'){note('Načítám data, chvilku strpení…');return}
   ({tab:()=>{tab=id;M.hidden=true;render();window.scrollTo(0,0)},close:()=>{if(AP)apDone(null);M.hidden=true},newUnit:()=>unitForm(),editUnit:()=>unitForm(id),unitDet:()=>unitDet(id),setOff:()=>{const u=unit(id);u.official=el.dataset.v;put('units',u);unitDet(id)},rentChange:()=>chgForm(id),rentDel:()=>rentDel(id,el),
     newTenant:()=>tenantForm(),editTenant:()=>tenantForm(id),newLease:()=>leaseForm(null,id),newLeaseT:()=>leaseForm(null,null,id),editLease:()=>leaseForm(id),endLease:()=>endForm(id),
-    newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),gapForm:()=>gapForm(),bank:()=>bankModal(),bkCheck:()=>bankModal(true),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkSkip:()=>bankSkip(id),bkUnskip:()=>bankUnskip(id),bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),pairPay:()=>pairModal(id),pmPick:()=>pairPick(id),pmDep:()=>pairDep(id),pmUndep:()=>pairUndep(id),pmBack:()=>{const t=PM&&PM.tid;if(t)detail(t)},pmRetroGo:()=>pairRetroGo(),fillPay:()=>fillForm(id),fillGo:()=>fillGo(),fillBack:()=>{const f=FL&&FL.form,t=FL&&FL.tid;FL=null;fillForm(t,f)},dRestore:()=>dRestoreList(),dRestPick:()=>dRestPick(id),dRestGo:()=>dRestGo(),dRestBack:()=>dRestoreRender(),pmSkip:()=>{PM.step='list';PM.R=null;pairRender()},apPick:()=>apDone(AP.opts[+id].per),apSel:()=>apDone($('#apm').value),apAuto:()=>apDone(''),bkDel:()=>{if(PEND!=='bkDel'+id){PEND='bkDel'+id;el.textContent='Opravdu smazat?';return}PEND=null;S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();dataModal()},bkEdit:()=>{const [ym,bk]=id.split('|');openForm('Upravit výpis – '+perLbl(ym),[{k:'bank',l:'Banka (název)'}],{bank:bk},o=>{const nb=(o.bank||'').trim()||'Komerční banka';S.bank.forEach(r=>{if(bGrpKey(r)===id)r.bank=nb});save();setTimeout(dataModal,0)},()=>{S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();setTimeout(dataModal,0)})},
+    newPay:()=>payForm(),pay:()=>payForm(null,id),editPay:()=>payForm(id),det:()=>detail(id),bd:()=>breakdown(id),year:()=>{statYear+=+id;render()},taxRate:()=>taxForm(),gapForm:()=>gapForm(),bank:()=>bankModal(),bkCheck:()=>bankModal(true),tFormer:()=>formerForm(id),tRestore:()=>restoreTenant(id),bkGo:()=>bankGo(),bkAll:()=>{BK.rows.forEach(r=>{if(r.unitId&&r.state!=='dup')r.on=true});bankRender()},bkSkip:()=>bankSkip(id),bkUnskip:()=>bankUnskip(id),bkIgnore:()=>bankIgnore(id),bkIgnList:()=>bankIgnList(),bkUnign:()=>{S.settings.ignored.splice(+id,1);save();bankIgnList()},payerEdit:()=>payerForm(id),pairPay:()=>pairModal(id),pmPick:()=>pairPick(id),pmDep:()=>pairDep(id),pmUndep:()=>pairUndep(id),pmBack:()=>{const t=PM&&PM.tid;if(t)detail(t)},pmRetroGo:()=>pairRetroGo(),fillPay:()=>fillForm(id),fillGo:()=>fillGo(),fillBack:()=>{const f=FL&&FL.form,t=FL&&FL.tid;FL=null;fillForm(t,f)},dRestore:()=>dRestoreList(),dRestPick:()=>dRestPick(id),dRestGo:()=>dRestGo(),dRestBack:()=>dRestoreRender(),pmSkip:()=>{PM.step='list';PM.R=null;pairRender()},apPick:()=>apDone(AP.opts[+id].per),apSel:()=>apDone($('#apm').value),apAuto:()=>apDone(''),bkDel:()=>{if(PEND!=='bkDel'+id){PEND='bkDel'+id;el.textContent='Opravdu smazat?';return}PEND=null;S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();dataModal()},bkView:()=>bankView(id),bkViewGo:()=>{if(id)bankView(id)},bkEdit:()=>{const [ym,bk]=id.split('|');openForm('Upravit výpis – '+perLbl(ym),[{k:'bank',l:'Banka (název)'}],{bank:bk},o=>{const nb=(o.bank||'').trim()||'Komerční banka';S.bank.forEach(r=>{if(bGrpKey(r)===id)r.bank=nb});save();setTimeout(dataModal,0)},()=>{S.bank=S.bank.filter(r=>bGrpKey(r)!==id);save();setTimeout(dataModal,0)})},
     newCost:()=>costForm(),newCostU:()=>costForm(null,id),editCost:()=>costForm(id),
     newExp:()=>expForm(),newExpU:()=>expForm(null,id),editExp:()=>expForm(id),
     data:()=>dataModal(),syncNow:()=>syncNow(),dConn:()=>dConnect(),dOff:()=>dDisconnect(),dRemote:()=>dUseRemote(),dLocal:()=>dUseLocal(),dCancel:()=>{DP=null;M.hidden=true;dNote('Disk: synchronizace odložena')},exp2:()=>doExport(),cp:()=>doCopy(),seed:()=>{if(SEED){askImport(SEED)}},imRep:()=>doImport(true),imAdd:()=>doImport(false)})[a]();
