@@ -26,6 +26,7 @@ nav button.on{color:var(--ac);font-weight:600}
 .seg{display:flex;gap:6px;margin:0 0 12px}.seg button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px;border-radius:999px;font:inherit;cursor:pointer}.seg button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .todo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}.todo .g{flex:1}.todo .ic{font-size:20px}
 .menu .row{cursor:pointer}
+#syb.warn{border-color:var(--amb);color:var(--amb);background:var(--ambb)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
 .card .v{font-size:22px;font-weight:650;margin-top:2px}
@@ -69,7 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px
 </head>
 <body>
 <div class="wrap">
-<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span class="m" id="st"></span></header>
+<header><h1 data-a="tab" data-id="dash" style="cursor:pointer" title="Zpět na přehled">🏠 Správa nemovitostí</h1><span style="display:flex;align-items:center;gap:8px"><span class="m" id="st"></span><button class="sm" id="syb" data-a="syncNow">🔄 Synchronizace</button></span></header>
 <nav id="nav"></nav>
 <button class="inc" data-a="newPay">💰 Příchozí platba</button>
 <main id="main"></main>
@@ -725,7 +726,7 @@ let DV=(()=>{try{return JSON.parse(localStorage.getItem('nem_drive'))||{}}catch(
 let dGest=false,dArm=false,dTok=null,dTokExp=0,dTc=null,dTcCid='',dOk=null,dNo=null,dBusy=false,dTimer=0,dMsg='',DP=null;
 const dsave=()=>{try{localStorage.setItem(DK,JSON.stringify(DV))}catch(_){}};
 const dcid=()=>(DV.cid||GCLIENT).trim();
-function dNote(m){dMsg=m;const e=$('#dst');if(e)e.textContent=m;note(m)}
+function dNote(m){dMsg=m;const e=$('#dst');if(e)e.textContent=m;note(m);const b=$('#syb');if(b)b.classList.toggle('warn',/nepřihlášeno|nezdařilo|neproběhlo|closed/.test(m))}
 const dLoad=()=>window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=()=>no(new Error('Nepodařilo se načíst přihlášení Google (jste online?)'));document.head.appendChild(e)});
 function dToken(prompt){
   if(dTok&&Date.now()<dTokExp-60000)return Promise.resolve(dTok);
@@ -835,10 +836,7 @@ async function dSync(){
     const remote=await(await dFetch(dMeta+'/'+f.id+'?alt=media')).json();
     if(!DV.dirty&&(DV.mod||!hasData(S))){dApply(remote,f.modifiedTime);dNote('Disk: načteno novější · '+new Date().toLocaleTimeString('cs-CZ'));return}
     DP={f,remote};dConflict();dNote('Disk: je potřeba vybrat verzi dat');
-  }catch(e){dNote('Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''));
-    if(!dGest&&!dArm&&/neproběhlo|nezdařilo|vypršelo/.test(String(e&&e.message||e))){
-      dArm=true;dNote('Disk: klepni kamkoli na obrazovku, přihlásí se to k Disku');
-      document.addEventListener('click',()=>{dArm=false;dGest=true;dSync().finally(()=>{dGest=false})},{once:true,capture:true})}}
+  }catch(e){dNote(dGest?'Disk: '+(e&&e.message||e)+(DV.dirty?' (změny čekají)':''):'Disk: nepřihlášeno · klepni na Synchronizace'+(DV.dirty?' (změny čekají)':''))}
   finally{dBusy=false}
 }
 function dConflict(){
