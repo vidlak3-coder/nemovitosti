@@ -744,7 +744,7 @@ function dToken(prompt){
 }
 async function dFetch(url,opt){
   opt=opt||{};
-  if(!(dTok&&Date.now()<dTokExp-30000))await dToken(dGest?'':'none');
+  if(!(dTok&&Date.now()<dTokExp-30000)){if(!dGest)throw new Error('nepřihlášeno');await dToken('')}
   opt.headers=Object.assign({Authorization:'Bearer '+dTok},opt.headers||{});
   const r=await fetch(url,opt);
   if(r.status===401){dTok=null;throw new Error('Přihlášení k Disku vypršelo, klepněte na Synchronizovat')}
@@ -852,11 +852,12 @@ async function dUseLocal(){const p=DP;DP=null;if(!p)return;M.hidden=true;dBusy=t
 function dSchedule(){clearTimeout(dTimer);dTimer=setTimeout(()=>dSync(),2500)}
 function syncNow(){
   if(dBusy){dNote('Disk: synchronizace už běží');return}
+  if(!navigator.onLine){dNote('Disk: jsi offline · změny se odešlou po připojení');return}
   const first=!DV.on;
   dNote('Disk: přihlašuji…');
   dToken('').then(()=>{if(first){DV.on=true;dsave()}return dSync()}).catch(e=>dNote('Disk: '+(e&&e.message||e)+' – zkus klepnout znovu'));
 }
-if(DV&&DV.on)dLoad().catch(()=>{});
+if(DV&&DV.on&&navigator.onLine)dLoad().catch(()=>{});
 async function dConnect(){
   const v=($('#dcid')||{}).value;if(v&&v.trim()&&v.trim()!==GCLIENT)DV.cid=v.trim();else delete DV.cid;
   try{dNote('Disk: přihlašuji…');await dToken('');DV.on=true;dsave();await dSync()}catch(e){dNote('Disk: '+(e&&e.message||e))}
