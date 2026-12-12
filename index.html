@@ -369,7 +369,7 @@ function drawEntry(){
   if(!cs.some(c=>c.id===S.sel.c))S.sel.c=cs[0].id;if(S.sel.d>n)S.sel.d=n;
   const ods=new Map(cs.map(c=>[c.id,od(c.id)]));
   let h='<table class="g"><thead><tr><th class="cor">Den</th>';
-  for(const c of cs)h+=`<th><div class="nm" data-edit="${esc(c.id)}">${esc(c.n)}</div><div class="ad">${esc(c.a)}</div><button class="spb${c.sp?' on':''}" data-sp="${esc(c.id)}" title="Kliknutím přepnete: s polévkou → 2 polévky → ručně">${spName(c)}</button></th>`;
+  for(const c of cs)h+=`<th><div class="nm" title="Zobrazit objednávky" style="cursor:pointer;text-decoration:underline;text-decoration-color:#9aa;text-underline-offset:3px" data-detail="${esc(c.id)}">${esc(c.n)}</div><div class="ad">${esc(c.a)}</div><button class="spb${c.sp?' on':''}" data-sp="${esc(c.id)}" title="Kliknutím přepnete: s polévkou → 2 polévky → ručně">${spName(c)}</button></th>`;
   h+='</tr></thead><tbody>';
   for(let d=1;d<=n;d++){const p=pr(d),ho=hol(d);
     h+=`<tr class="${off(d)?'we':''}${ho?' hol':''}${d===S.sel.d?' cur':''}"><th title="${esc(ho)}"><b>${d}</b><small>${WD[wd(d)]}${ho?' ✶':''}</small></th>`;
